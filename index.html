@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="酉州古城非遗实景解密游戏：八处点位、像素路线地图、门脸展陈照、现场任务与印记忆集。">
+<title>酉州寻遗｜古城非遗解密地图</title>
+<style>
+/* ============ 0. 设计令牌 ============ */
+:root{
+  /* —— 复刻站设计令牌：纸白 / 墨黑 / 织锦红 / 靛蓝 / 明黄 / 荧光 —— */
+  --ink:#0A0A0A;          /* 墨黑 */
+  --ink2:#8B8B8B;         /* 静音灰 */
+  --paper:#FFFFFF;        /* 纸白 */
+  --paper2:#F4F4F2;       /* 灰纸 */
+  --mist:#EDEDEA;         /* 雾灰 */
+  --red:#E0492A;          /* 织锦红 */
+  --blue:#3B5BD9;         /* 西兰靛蓝 */
+  --yellow:#F5C518;       /* 织线明黄 */
+  --green:#3B5BD9;        /* 完成态统一走靛蓝 */
+  --neon:#D8FF00;         /* 荧光标记 */
+  --line:rgba(10,10,10,.12);
+  --line2:rgba(10,10,10,.06);
+  --cell:14px;            /* 像素网格步长，全站间距都是它的倍数 */
+  --maxw:1176px;
+  --gutter:56px;
+  --step:steps(6);
+  --step4:steps(4);
+  --step18:steps(18);
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:"Sneak","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+@font-face{font-family:"Sneak";src:url("assets/fonts/Sneak-Light.woff") format("woff");font-weight:300;font-display:swap}
+@font-face{font-family:"Sneak";src:url("assets/fonts/Sneak-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Sneak";src:url("assets/fonts/Sneak-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-weight:400;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:radial-gradient(rgba(10,10,10,.055) .5px,transparent .5px);
+  background-size:9px 9px;
+}
+body.lock{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+::selection{background:var(--yellow);color:var(--ink)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+.mono{font-family:var(--mono);font-weight:400}
+.wrap{width:min(var(--maxw),calc(100% - var(--gutter)*2));margin:0 auto}
+.kick{
+  font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink2);display:inline-flex;align-items:center;gap:9px;
+}
+.kick i{display:block;width:6px;height:6px;background:var(--red)}
+.kick.blue{color:var(--blue)} .kick.blue i{background:var(--blue)}
+
+/* 像素缺角：复刻站点的按钮轮廓 */
+.notch{
+  clip-path:polygon(
+    10px 0, calc(100% - 10px) 0,
+    calc(100% - 10px) 5px, calc(100% - 5px) 5px,
+    calc(100% - 5px) 10px, 100% 10px,
+    100% calc(100% - 10px), calc(100% - 5px) calc(100% - 10px),
+    calc(100% - 5px) calc(100% - 5px), calc(100% - 10px) calc(100% - 5px),
+    calc(100% - 10px) 100%, 10px 100%,
+    10px calc(100% - 5px), 5px calc(100% - 5px),
+    5px calc(100% - 10px), 0 calc(100% - 10px),
+    0 10px, 5px 10px, 5px 5px, 10px 5px
+  );
+}
+.btn{
+  position:relative;display:inline-flex;align-items:center;gap:14px;
+  padding:15px 26px;background:var(--red);color:#fff;
+  font:500 13px/1 var(--mono);letter-spacing:.1em;
+  transition:background .2s var(--step),transform .2s var(--step);
+}
+.btn:hover{background:var(--blue);transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn .arw{font-size:15px;transition:transform .3s var(--step)}
+.btn:hover .arw{transform:translateX(4px)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.tlink{
+  font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--ink);
+  border-bottom:1px solid var(--ink);padding-bottom:5px;
+  transition:color .2s,border-color .2s;
+}
+.tlink:hover{color:var(--red);border-color:var(--red)}
+
+/* 入场：位移不淡出（复刻站点的 steps 阶梯感） */
+.rv{transform:translateY(26px);transition:transform .8s var(--step)}
+.rv.in{transform:none}
+@media(prefers-reduced-motion:reduce){.rv{transform:none;transition:none}}
+
+/* ============ 1. 顶栏 ============ */
+.nav{
+  position:sticky;top:0;z-index:60;background:rgba(255,255,255,.93);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.nav-in{height:74px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:32px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{
+  width:30px;height:30px;display:grid;place-items:center;background:var(--ink);color:var(--paper);
+  font:500 14px/1 var(--sans);
+}
+.brandtxt{display:flex;flex-direction:column;gap:3px;line-height:1}
+.brandtxt b{font:500 17px/1 var(--sans);letter-spacing:.02em}
+.brandtxt em{font:400 8px/1 var(--mono);letter-spacing:.24em;color:var(--ink2);font-style:normal}
+.links{display:flex;gap:26px;justify-self:center}
+.links a{
+  font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--ink2);
+  padding:9px 0;border-bottom:1px solid transparent;transition:.2s;
+}
+.links a:hover{color:var(--ink);border-color:var(--red)}
+.prog{display:flex;align-items:center;gap:12px;justify-self:end}
+.pips{display:flex;gap:4px;align-items:center}
+.pips i{width:9px;height:9px;background:rgba(10,10,10,.16);box-shadow:none;transition:background .3s var(--step)}
+.pips i.on{background:var(--red)}
+.prog b{font:500 11px/1 var(--mono);letter-spacing:.06em;min-width:44px;text-align:right}
+
+/* ============ 2. 首屏 ============ */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--ink)}
+.hero-top{
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+  gap:56px;align-items:end;padding:56px 0 40px;
+}
+.hero-copy{position:relative;z-index:2}
+.hero h1{
+  margin:calc(var(--cell)*1.5) 0 calc(var(--cell)*2);font-family:var(--sans);font-weight:400;
+  font-size:clamp(60px,8.6vw,132px);line-height:.92;letter-spacing:-.035em;
+}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.hero h1 .ln>span{display:block;transform:translateY(112%);animation:lineUp .95s var(--step) both}
+.hero h1 .ln:nth-child(1)>span{animation-delay:.12s}
+.hero h1 .ln:nth-child(2)>span{animation-delay:.24s}
+.hero h1 i{font-style:normal;color:var(--red);margin-left:.06em}
+@keyframes lineUp{to{transform:translateY(0)}}
+.hero-kick{opacity:0;animation:fadeIn .5s linear .05s both}
+.lede{
+  max-width:52ch;margin:0 0 26px;font-size:14.5px;line-height:1.85;color:var(--ink2);
+  opacity:0;animation:slideUp .8s var(--step) .38s both;
+}
+.acts{display:flex;align-items:center;gap:22px;flex-wrap:wrap;opacity:0;animation:slideUp .8s var(--step) .46s both}
+.stats{
+  display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0;
+  margin-top:40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  opacity:0;animation:slideUp .8s var(--step) .54s both;
+}
+.stats div{padding:14px 30px 14px 0;margin-right:30px;border-right:1px solid var(--line)}
+.stats div:last-child{border:0;margin:0;padding-right:0}
+.stats b{display:block;font:500 26px/1 var(--sans);letter-spacing:-.02em}
+.stats span{font:400 9px/1 var(--mono);letter-spacing:.14em;color:var(--ink2);display:block;margin-top:8px}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{to{opacity:1}}
+
+/* 首屏右侧：门脸照 + 织锦片 + 印章 */
+.hero-vis{position:relative;height:430px;opacity:0;animation:slideUp .9s var(--step) .3s both}
+.hv-photo{position:absolute;overflow:hidden;background:var(--paper2);margin:0}
+.hv-photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.94) contrast(1.02);transition:transform .6s var(--step)}
+.hv-photo:hover img{transform:scale(1.03)}
+.hv-photo.main{inset:0 0 0 8%;box-shadow:0 0 0 1px var(--ink)}
+.hv-photo.inset{width:44%;height:38%;left:-2%;bottom:-8%;box-shadow:0 0 0 1px var(--ink);outline:8px solid var(--paper)}
+.hv-tag{
+  position:absolute;left:-26px;top:6px;font-family:var(--mono);font-size:9px;line-height:1;
+  letter-spacing:.2em;color:var(--ink2);writing-mode:vertical-rl;height:150px;
+}
+.seal{
+  position:absolute;right:-6px;bottom:14%;width:96px;height:96px;background:var(--red);color:#fff;
+  display:grid;place-content:center;justify-items:center;gap:3px;transform:rotate(-6deg);
+  font:500 17px/1.1 var(--sans);letter-spacing:.08em;box-shadow:6px 6px 0 rgba(10,10,10,.9);
+}
+.seal small{font:400 8px/1 var(--mono);letter-spacing:.16em;opacity:.9}
+
+/* 首屏底部：像素织锦带 */
+.band{
+  position:relative;border-top:1px solid var(--ink);background:var(--paper);
+  overflow:hidden;
+}
+#weave{display:block;width:100%;height:168px}
+.band-meta{
+  position:relative;display:flex;justify-content:space-between;gap:14px;
+  padding:7px 14px;border-top:1px solid var(--line);
+  font:400 9.5px/1 var(--mono);letter-spacing:.14em;color:var(--ink2);background:var(--paper);
+}
+
+/* ============ 3. 跑马灯 ============ */
+.marq{border-bottom:1px solid var(--ink);background:var(--ink);color:var(--paper);overflow:hidden;height:42px;display:flex;align-items:center}
+.marq-track{display:flex;gap:0;white-space:nowrap;animation:marq 34s linear infinite}
+.marq span{font:400 10.5px/1 var(--mono);letter-spacing:.24em;padding:0 26px;text-transform:uppercase;opacity:.9}
+.marq span::after{content:"";display:inline-block;width:5px;height:5px;background:var(--yellow);margin-left:26px;vertical-align:2px}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marq-track{animation:none}}
+
+/* ============ 4. 区块骨架 ============ */
+.section{padding:78px 0 84px;border-bottom:1px solid var(--ink)}
+.head{display:grid;grid-template-columns:1fr .82fr;gap:40px;align-items:end;margin-bottom:34px}
+.head h2{
+  font:400 clamp(32px,4.4vw,62px)/1.02 var(--sans);letter-spacing:-.035em;margin:12px 0 0;
+}
+.head p{font-size:13px;line-height:1.85;color:var(--ink2);margin:0;justify-self:end;max-width:46ch}
+.head p b{color:var(--ink);font-weight:500}
+.head>div:only-child{grid-column:1/-1}
+
+/* ============ 5. 解密地图 ============ */
+.map-grid{
+  display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,.78fr);
+  border:1px solid var(--ink);background:var(--paper);
+}
+.map-panel{position:relative;border-right:1px solid var(--ink);min-height:660px;background:var(--paper);overflow:hidden}
+.map-panel svg{display:block;width:100%;height:100%}
+.st-legend{position:absolute;left:16px;top:16px;z-index:4;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 32px)}
+.chip{
+  background:rgba(255,255,255,.95);box-shadow:inset 0 0 0 1px var(--ink);
+  padding:7px 11px;font:500 9.5px/1 var(--mono);letter-spacing:.06em;color:var(--ink);
+  transition:.2s var(--step);
+}
+.chip:hover{background:var(--yellow)}
+.chip.on{background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip.on:hover{background:var(--ink)}
+.map-note{
+  position:absolute;left:16px;bottom:16px;z-index:4;
+  font:400 8.5px/1.6 var(--mono);letter-spacing:.1em;color:var(--ink2);
+  background:rgba(255,255,255,.9);padding:7px 10px;box-shadow:inset 0 0 0 1px var(--line);
+}
+.map-note b{color:var(--ink)}
+
+/* SVG 地图元素 */
+.map-bg-dot{fill:rgba(10,10,10,.13)}
+.route-path{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-dasharray:7 7;stroke-linecap:square}
+.route-path.draw{animation:dash 2.6s linear both}
+@keyframes dash{from{stroke-dashoffset:840}to{stroke-dashoffset:0}}
+.guide{stroke:rgba(10,10,10,.22);stroke-width:1;stroke-dasharray:2 4}
+.st{cursor:pointer}
+.st rect{fill:var(--paper);transition:fill .2s var(--step),stroke .2s var(--step);stroke:var(--ink);stroke-width:1.5}
+.st text.num{font:500 13px var(--mono);fill:var(--ink);pointer-events:none}
+.st .lbl{transition:transform .3s var(--step)}
+.st .lbl text{font:500 11.5px var(--sans);fill:var(--ink);pointer-events:none;paint-order:stroke fill;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;stroke-linecap:round}
+.st .lbl .sub{font:400 9px var(--mono);fill:var(--ink2);letter-spacing:.06em;stroke-width:2.5px}
+.map-svg.mob .lbl .sub{display:none}
+.map-svg.mob .lbl text{font:500 19px var(--sans);stroke-width:4px}
+.map-svg.mob text.num{font:500 16px var(--mono)}
+.st:hover rect{fill:var(--yellow)}
+.st:hover .lbl{transform:translateX(2px)}
+.st.done rect{fill:var(--green);stroke:var(--green)}
+.st.done text.num{fill:#fff}
+.st.active rect{fill:var(--red);stroke:var(--red)}
+.st.active text.num{fill:#fff}
+.st.dim{opacity:.22}
+.st .ring{fill:none;stroke:var(--red);stroke-width:1.5;opacity:0;transition:opacity .3s}
+.st.active .ring{opacity:.55}
+.compass{font-family:var(--mono);font-size:9px;letter-spacing:.16em;fill:var(--ink2)}
+.st .lead{stroke:rgba(10,10,10,.3);stroke-width:1}
+
+/* 右侧路线面板 */
+.route-panel{display:flex;flex-direction:column;min-width:0;max-height:none}
+.route-top{padding:22px 22px 16px;border-bottom:1px solid var(--ink)}
+.route-top .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.route-top h3{font:500 19px/1.2 var(--sans);letter-spacing:-.01em;margin:0}
+.route-top strong{font:500 26px/1 var(--sans);color:var(--red);letter-spacing:-.02em}
+.route-top p{font-size:11px;color:var(--ink2);margin:6px 0 14px;line-height:1.7}
+.bar{height:4px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--step)}
+.route-list{overflow:auto;flex:1;min-height:0}
+.ri{
+  display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;width:100%;
+  text-align:left;padding:14px 20px;border-bottom:1px solid var(--line2);
+  transition:background .18s var(--step),padding-left .18s var(--step);
+}
+.ri:hover{background:var(--paper2);padding-left:24px}
+.ri.active{background:var(--mist)}
+.ri[hidden]{display:none}
+.ri .n{font:500 15px/1 var(--mono);color:var(--red)}
+.ri.done .n{color:var(--green)}
+.ri b{display:block;font-size:13px;font-weight:500;line-height:1.4}
+.ri small{display:block;font:400 9.5px/1.5 var(--mono);color:var(--ink2);margin-top:3px;letter-spacing:.04em}
+.ri .s{font:500 9px/1 var(--mono);letter-spacing:.08em;color:var(--ink2)}
+.ri.done .s{color:var(--green)}
+.route-foot{
+  border-top:1px solid var(--ink);padding:11px 20px;display:flex;justify-content:space-between;gap:14px;
+  font:400 9px/1 var(--mono);letter-spacing:.08em;color:var(--ink2);
+}
+.route-foot button{color:var(--ink2);border-bottom:1px solid var(--line);transition:.2s}
+.route-foot button:hover{color:var(--red);border-color:var(--red)}
+
+/* 完成条 */
+.done-bar{
+  margin-top:16px;display:none;grid-template-columns:1fr auto;gap:22px;align-items:center;
+  padding:24px 26px;background:var(--green);color:#fff;
+}
+.done-bar.show{display:grid;animation:slideUp .7s var(--step) both}
+.done-bar h3{font:500 26px/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 6px}
+.done-bar p{margin:0;font-size:12px;line-height:1.7;opacity:.92}
+.done-bar .kick{color:#fff}
+.done-bar .kick i{background:var(--yellow)}
+
+/* ============ 6. 玩法四步 ============ */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+.step{padding:26px 24px 30px;border-right:1px solid var(--line2);transition:background .25s var(--step)}
+.step:last-child{border-right:0}
+.step:hover{background:var(--paper2)}
+.step .n{font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--red)}
+.step h3{font:500 19px/1.25 var(--sans);letter-spacing:-.01em;margin:16px 0 7px}
+.step p{font-size:12px;line-height:1.8;color:var(--ink2);margin:0}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px;font-size:12px;line-height:1.85;color:var(--ink2)}
+.notes strong{color:var(--ink);font-weight:500}
+
+/* ============ 7. 非遗索引 ============ */
+.hlist{border-top:1px solid var(--ink)}
+.hrow{
+  display:grid;grid-template-columns:96px 1.05fr 1.7fr 132px;gap:24px;align-items:center;
+  padding:20px 8px;border-bottom:1px solid var(--line2);transition:background .2s var(--step),padding-left .2s var(--step);
+}
+.hrow:hover{background:var(--paper2);padding-left:16px}
+.hrow .ix{font:500 12px/1 var(--mono);color:var(--red);letter-spacing:.06em}
+.hrow h3{font:500 21px/1.2 var(--sans);letter-spacing:-.02em;margin:0}
+.hrow .tags{display:block;font:400 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--green);margin-top:6px}
+.hrow p{margin:0;font-size:12px;line-height:1.8;color:var(--ink2)}
+.hrow .go{justify-self:end}
+.hrow .go button{
+  display:inline-flex;align-items:center;gap:8px;font:500 10px/1 var(--mono);letter-spacing:.08em;
+  box-shadow:inset 0 0 0 1px var(--ink);padding:9px 13px;transition:.2s var(--step);
+}
+.hrow .go button:hover{background:var(--ink);color:var(--paper)}
+
+/* ============ 8. 现场图鉴 轮播 ============ */
+.caro{position:relative}
+.caro-view{overflow:hidden;margin:0 -6px;padding:0 6px}
+.caro-track{display:flex;gap:14px;transition:transform .7s var(--step);will-change:transform}
+.slide{flex:0 0 calc((100% - 42px)/4);scroll-snap-align:start}
+.slide button{display:block;width:100%;text-align:left}
+.slide .fr{position:relative;overflow:hidden;background:var(--paper2);box-shadow:0 0 0 1px var(--ink)}
+.slide .fr img{width:100%;height:250px;object-fit:cover;filter:saturate(.9);transition:transform .6s var(--step),filter .4s}
+.slide button:hover .fr img{transform:scale(1.05);filter:saturate(1.05)}
+.slide .cap{display:flex;justify-content:space-between;gap:10px;padding:9px 2px 0;font:400 9.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--ink2)}
+.slide .cap i{font-style:normal;color:var(--ink)}
+.caro-nav{display:flex;align-items:center;gap:10px;justify-self:end}
+.arrow{
+  width:40px;height:40px;display:grid;place-items:center;background:var(--paper);
+  box-shadow:inset 0 0 0 1px var(--ink);font:400 14px/1 var(--mono);
+  transition:background .2s var(--step),color .2s var(--step);
+}
+.arrow:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.arrow:disabled{opacity:.3;cursor:default}
+.counter{font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--ink2);min-width:64px;text-align:right}
+
+/* ============ 9. 展陈位 ============ */
+.ex-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ex{
+  position:relative;text-align:left;overflow:hidden;background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink);transition:transform .25s var(--step),box-shadow .25s var(--step);
+}
+.ex:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--ink),6px 6px 0 rgba(10,10,10,.14)}
+.ex .fr{position:relative;display:block;height:186px;overflow:hidden;background:var(--paper2)}
+.ex .fr img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--step)}
+.ex:hover .fr img{transform:scale(1.05)}
+.ex .slot{
+  position:absolute;left:0;top:0;z-index:2;background:var(--ink);color:var(--paper);
+  font:500 8.5px/1 var(--mono);letter-spacing:.12em;padding:5px 8px;
+}
+.ex .meta{padding:12px 12px 14px;border-top:1px solid var(--ink)}
+.ex .meta b{display:block;font-size:12px;font-weight:500;line-height:1.35}
+.ex .meta span{display:block;font:400 9px/1.4 var(--mono);letter-spacing:.06em;color:var(--ink2);margin-top:7px}
+.ex.pending .meta span{color:var(--red)}
+
+/* ============ 10. 页脚 ============ */
+.foot{padding:0 0 40px}
+.pixband{position:relative;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:18px 0 8px;overflow:hidden}
+#pixText{display:block;width:100%;height:96px}
+.foot-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;padding-top:26px;font:400 9.5px/1.9 var(--mono);color:var(--ink2);letter-spacing:.02em}
+.foot-grid p{margin:0}
+.foot-grid a{color:var(--green);border-bottom:1px solid rgba(22,139,114,.35)}
+.foot-grid a:hover{color:var(--blue);border-color:var(--blue)}
+.foot-mark{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.foot-mark span{width:22px;height:22px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:500 11px/1 var(--sans)}
+.foot-mark b{font:500 12px/1 var(--sans);color:var(--ink);letter-spacing:.02em}
+
+/* ============ 11. 点位详情 ============ */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none}
+dialog::backdrop{background:rgba(20,24,33,.66);backdrop-filter:blur(4px)}
+.sheet{
+  width:min(1120px,calc(100vw - 40px));height:min(760px,calc(100vh - 40px));
+  background:var(--paper);box-shadow:0 0 0 1px var(--ink),14px 14px 0 rgba(20,24,33,.35);
+  display:grid;grid-template-rows:auto 1fr;overflow:hidden;
+}
+.sheet-top{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:13px 16px;border-bottom:1px solid var(--ink);background:var(--paper2);
+}
+.sheet-top .kick{color:var(--red)}
+.sheet-top .kick i{background:var(--red)}
+.xbtn{width:34px;height:34px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--ink);font:400 16px/1 var(--mono);transition:.2s var(--step)}
+.xbtn:hover{background:var(--ink);color:var(--paper)}
+.sheet-body{display:grid;grid-template-columns:1.05fr .95fr;min-height:0}
+.pcol{padding:20px;border-right:1px solid var(--ink);display:flex;flex-direction:column;min-height:0;gap:10px;background:var(--paper2)}
+.stage{position:relative;flex:1;min-height:0;background:var(--ink);overflow:hidden;box-shadow:0 0 0 1px var(--ink)}
+.stage img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.stage .tag{
+  position:absolute;left:0;top:0;z-index:3;background:var(--paper);color:var(--ink);
+  font:500 8.5px/1 var(--mono);letter-spacing:.12em;padding:5px 9px;
+}
+.stage-cap{display:flex;justify-content:space-between;gap:14px;font:400 9px/1.4 var(--mono);letter-spacing:.06em;color:var(--ink2)}
+.thumbs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.thumb{flex:0 0 68px;height:50px;position:relative;overflow:hidden;opacity:.5;box-shadow:inset 0 0 0 1px var(--line);transition:.2s var(--step)}
+.thumb.on{opacity:1;box-shadow:inset 0 0 0 2px var(--red)}
+.thumb:hover{opacity:1}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.pzone{border-top:1px solid var(--line);padding-top:10px}
+.pzone .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pzone h4{margin:0;font:500 8.5px/1 var(--mono);letter-spacing:.14em;color:var(--green)}
+.pzone .ph span{font:400 8.5px/1 var(--mono);color:var(--ink2)}
+.shot{
+  position:relative;margin-top:8px;height:118px;display:grid;place-items:center;text-align:center;
+  border:1px dashed rgba(10,10,10,.4);background:rgba(255,255,255,.6);overflow:hidden;
+}
+.shot.has{box-shadow:0 0 0 1px var(--ink);border:0;background:var(--ink)}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot p{margin:0;padding:0 16px;font:400 9.5px/1.7 var(--mono);color:var(--ink2)}
+.pacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mini{box-shadow:inset 0 0 0 1px var(--ink);padding:7px 11px;font:500 9px/1 var(--mono);letter-spacing:.06em;transition:.2s var(--step)}
+.mini:hover{background:var(--ink);color:var(--paper)}
+.mini.g{box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2)}
+.mini.g:hover{box-shadow:inset 0 0 0 1px var(--ink);background:var(--ink);color:var(--paper)}
+.tcol{padding:26px 26px 22px;overflow:auto;min-height:0}
+.tcol .pn{font:500 10px/1 var(--mono);letter-spacing:.18em;color:var(--red)}
+.tcol h2{font:500 clamp(26px,2.4vw,34px)/1.12 var(--sans);letter-spacing:-.03em;margin:10px 0 8px}
+.tcol .sub{font:400 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--green);margin-bottom:18px}
+.tcol h3{font:500 14px/1.3 var(--sans);margin:20px 0 7px;letter-spacing:.01em}
+.tcol p{font-size:12.5px;line-height:1.85;color:var(--ink2);margin:0}
+.task{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;margin-top:20px}
+.task strong{display:block;font:500 9px/1 var(--mono);letter-spacing:.14em;color:var(--red);margin-bottom:7px}
+.task p{color:var(--ink)}
+.vnote{font-size:10.5px!important;border-left:2px solid var(--red);padding-left:10px;margin-top:14px!important;line-height:1.7!important}
+.quiz{margin-top:20px}
+.quiz .q{font-size:12px;font-weight:500;margin-bottom:8px}
+.opt{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;margin-top:6px;
+  box-shadow:inset 0 0 0 1px var(--line);font-size:12px;transition:.18s var(--step);
+}
+.opt .k{font:500 9px/1 var(--mono);color:var(--ink2)}
+.opt:hover{box-shadow:inset 0 0 0 1px var(--ink);background:var(--paper2)}
+.opt.bad{box-shadow:inset 0 0 0 1px var(--red);color:var(--red)}
+.opt.bad .k{color:var(--red)}
+.opt.good{box-shadow:inset 0 0 0 1px var(--green);color:var(--green);background:rgba(22,139,114,.07)}
+.opt.good .k{color:var(--green)}
+.fb{min-height:20px;font-size:10.5px!important;margin-top:9px!important;color:var(--green)!important;line-height:1.6!important}
+.checkin{width:100%;margin-top:18px;justify-content:center}
+.checkin:disabled{background:var(--mist);color:var(--ink2);cursor:default;transform:none}
+.checkin.is-done{background:var(--green)}
+.coords{font:400 9px/1.7 var(--mono);color:var(--ink2);margin-top:16px;padding-top:10px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.coords a{color:var(--blue);border-bottom:1px solid rgba(49,85,217,.35)}
+
+/* 盖章动画 */
+.stamp{
+  position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;
+}
+.stamp b{
+  width:124px;height:124px;background:var(--red);color:#fff;display:grid;place-content:center;justify-items:center;
+  font:500 30px/1 var(--sans);letter-spacing:.1em;transform:rotate(-9deg) scale(1.6);opacity:0;
+  box-shadow:0 0 0 3px #fff,0 0 0 4px var(--red);
+  animation:stampIn .55s var(--step) forwards;
+}
+.stamp b small{font:400 8px/1 var(--mono);letter-spacing:.14em;margin-top:6px}
+@keyframes stampIn{
+  0%{opacity:0;transform:rotate(-9deg) scale(1.7)}
+  60%{opacity:1;transform:rotate(-9deg) scale(.94)}
+  100%{opacity:1;transform:rotate(-9deg) scale(1)}
+}
+.stamp.out b{animation:stampOut .4s linear forwards}
+@keyframes stampOut{to{opacity:0;transform:rotate(-9deg) scale(1.1)}}
+
+.lightbox{width:min(1240px,calc(100vw - 32px));height:min(920px,calc(100vh - 32px));background:var(--ink);position:relative}
+.lightbox img{width:100%;height:100%;object-fit:contain}
+.lightbox .xbtn{position:absolute;right:12px;top:12px;background:var(--paper);z-index:3}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;z-index:120;transform:translate(-50%,20px);
+  background:var(--ink);color:var(--paper);padding:11px 18px;
+  font:500 10.5px/1 var(--mono);letter-spacing:.08em;opacity:0;pointer-events:none;
+  transition:transform .3s var(--step),opacity .2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 11.4 照片墙 / 登录 ============ */
+.loginbtn{
+  box-shadow:inset 0 0 0 1px var(--ink);padding:7px 10px;
+  font:500 10px/1 var(--mono);letter-spacing:.08em;transition:.2s var(--step);
+}
+.loginbtn:hover{background:var(--ink);color:var(--paper)}
+.loginbtn.on{background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 1px var(--ink)}
+
+.gal-mini{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px;min-height:64px}
+.gal-mini .gm{flex:0 0 84px;height:64px;overflow:hidden;box-shadow:0 0 0 1px var(--ink);background:var(--paper2)}
+.gal-mini .gm img{width:100%;height:100%;object-fit:cover}
+.gal-mini .empty{margin:0;font:400 9px/1.7 var(--mono);color:var(--ink2)}
+.pzone-note{margin:8px 0 0;font:400 8.5px/1.6 var(--mono);letter-spacing:.02em;color:var(--ink2)}
+
+#gallery{border:0;padding:0;background:transparent;max-width:none;max-height:none}
+#gallery::backdrop{background:rgba(10,10,10,.8)}
+.gal{
+  width:min(1120px,100vw);height:min(720px,100vh);background:var(--paper);
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px var(--ink);
+}
+.gal-top{
+  display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--ink);
+}
+.gal-top .gal-count{margin-left:auto;font:400 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--ink2)}
+.gal-body{
+  flex:1;min-height:0;display:flex;gap:14px;padding:16px;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+}
+.gcard{
+  flex:0 0 auto;width:min(72vw,320px);height:100%;margin:0;display:flex;flex-direction:column;
+  scroll-snap-align:center;background:var(--paper2);box-shadow:0 0 0 1px var(--ink);position:relative;overflow:hidden;
+}
+.gcard .im{flex:1;min-height:0;background:var(--ink);overflow:hidden}
+.gcard .im img{width:100%;height:100%;object-fit:cover;display:block}
+.gcard figcaption{
+  display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-top:1px solid var(--ink);
+  font:400 9px/1.3 var(--mono);letter-spacing:.06em;color:var(--ink2);
+}
+.gcard figcaption b{color:var(--ink);font-weight:500}
+.gcard .del{
+  position:absolute;right:8px;top:8px;z-index:2;background:var(--paper);color:var(--ink);
+  font:500 9px/1 var(--mono);padding:5px 7px;box-shadow:inset 0 0 0 1px var(--ink);
+}
+.gcard .del:hover{background:var(--red);color:#fff;box-shadow:inset 0 0 0 1px var(--red)}
+.gal-empty{
+  margin:auto;text-align:center;padding:0 24px;
+}
+.gal-empty p{font-size:13px;line-height:1.9;color:var(--ink2);margin:6px 0 14px}
+.gal-empty b{display:block;font:500 15px/1.4 var(--sans);color:var(--ink);margin-bottom:6px}
+.gal-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:11px 16px;border-top:1px solid var(--ink);background:var(--paper2);
+}
+.gal-foot p{margin:0;font:400 9.5px/1.5 var(--mono);letter-spacing:.06em;color:var(--ink2)}
+.gal-acts{display:flex;gap:6px}
+.gal-acts .mini.busy{opacity:.55;pointer-events:none}
+
+#login{border:0;padding:0;background:transparent;max-width:none}
+#login::backdrop{background:rgba(10,10,10,.55)}
+.lg{
+  width:min(360px,calc(100vw - 32px));background:var(--paper);padding:22px;
+  box-shadow:0 0 0 1px var(--ink),8px 8px 0 rgba(10,10,10,.22);
+}
+.lg h3{margin:0;font:500 20px/1.2 var(--sans);letter-spacing:-.02em}
+.lg-sub{margin:6px 0 16px;font-size:12px;line-height:1.7;color:var(--ink2)}
+.lg-field{display:block;margin-bottom:10px}
+.lg-field>span{display:block;font:500 9px/1 var(--mono);letter-spacing:.12em;color:var(--ink2);margin-bottom:6px}
+.lg-field input{
+  width:100%;padding:11px 12px;font:400 15px/1 var(--sans);color:var(--ink);
+  background:var(--paper);box-shadow:inset 0 0 0 1px var(--ink);border:0;outline:0;
+}
+.lg-field input:focus{box-shadow:inset 0 0 0 2px var(--red)}
+.lg-code{display:flex;gap:8px;align-items:stretch}
+.lg-code input{flex:1;min-width:0;width:auto}
+.lg-code button{
+  flex:0 0 auto;padding:0 14px;box-shadow:inset 0 0 0 1px var(--ink);
+  font:500 11px/1 var(--mono);letter-spacing:.02em;transition:.2s var(--step);white-space:nowrap;
+}
+.lg-code button:hover{background:var(--ink);color:var(--paper)}
+.lg-code button:disabled{opacity:.5;pointer-events:none}
+.lg-err{margin:0 0 8px;min-height:12px;font-size:11px;line-height:1.5;color:var(--red)}
+.lg-acts{display:flex;gap:8px;align-items:center;margin-top:14px}
+.lg-acts .btn{flex:1;justify-content:center}
+.lg-note{margin:14px 0 0;font:400 9px/1.6 var(--mono);letter-spacing:.02em;color:var(--ink2)}
+
+@media(max-width:860px){
+  .gal{width:100vw;height:100vh;height:100dvh}
+  .gcard{width:min(84vw,320px)}
+  .gal-body{padding:12px;gap:10px}
+  .gal-foot{padding:10px 12px}
+  .gal-foot p{width:100%;order:2}
+  .gal-acts{width:100%;order:1}
+  .gal-acts .mini{flex:1;text-align:center}
+}
+
+/* ============ 11.5 复刻站动效层 ============ */
+/* 首屏：14px 像素网格底，向下淡出 */
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    repeating-linear-gradient(90deg,rgba(10,10,10,.055) 0 1px,transparent 1px var(--cell)),
+    repeating-linear-gradient(0deg,rgba(10,10,10,.055) 0 1px,transparent 1px var(--cell));
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 55%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 55%,transparent 100%);
+}
+.hero-top{position:relative;z-index:2}
+
+/* 印章：像素翻牌，由 JS 每 9 秒触发一次 */
+@keyframes sealFlip{from{transform:rotate(-6deg) rotateY(0)}to{transform:rotate(-6deg) rotateY(360deg)}}
+.seal{transform-style:preserve-3d;animation:none}
+.seal.flip{animation:sealFlip 1s var(--step18)}
+@media(prefers-reduced-motion:reduce){.seal.flip{animation:none}}
+
+/* 图片：阶梯遮罩 + 底部“查看”条，steps 分帧滑入 */
+.slide .fr, .ex .fr{position:relative}
+.slide .fr::before, .ex .fr::before{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to top,rgba(10,10,10,.78) 0,rgba(10,10,10,.78) 7px,rgba(10,10,10,.5) 7px,rgba(10,10,10,.5) 14px,rgba(10,10,10,.26) 14px,rgba(10,10,10,.26) 21px,rgba(10,10,10,.08) 21px,rgba(10,10,10,.08) 28px,transparent 28px);
+  transform:translateY(101%);transition:transform .5s var(--step4);
+}
+.slide button:hover .fr::before, .ex:hover .fr::before{transform:translateY(0)}
+.slide .fr::after, .ex .fr::after{
+  content:"VIEW · 查看";position:absolute;left:0;right:0;bottom:9px;z-index:4;text-align:center;
+  color:#fff;font:500 10px/1 var(--mono);letter-spacing:.22em;pointer-events:none;
+  transform:translateY(150%);transition:transform .5s steps(5);
+}
+.slide button:hover .fr::after, .ex:hover .fr::after{transform:translateY(0)}
+
+/* 列表行：底部像素虚线随 hover 铺开 */
+.hrow, .ri{position:relative}
+.hrow::after, .ri::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:0;height:3px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 8px);
+  transition:width .4s var(--step4);
+}
+.hrow:hover::after, .ri:hover::after{width:100%}
+
+/* ============ 12. 响应式 ============ */
+@media(max-width:1100px){
+  .nav-in{grid-template-columns:auto 1fr auto;gap:18px}
+  .links{gap:16px}
+  .hero-top{grid-template-columns:1fr;gap:34px;padding:40px 0 32px}
+  .hero-vis{height:360px;max-width:620px}
+  .map-grid{grid-template-columns:1fr}
+  .map-panel{min-height:600px;border-right:0;border-bottom:1px solid var(--ink)}
+  .route-panel{max-height:none}
+  .route-list{max-height:420px}
+  .hrow{grid-template-columns:64px 1fr 1.6fr auto}
+}
+@media(max-width:860px){
+  :root{--gutter:24px}
+  .nav-in{height:64px;grid-template-columns:auto auto}
+  .links{display:none}
+  .hero h1{font-size:clamp(56px,15vw,92px)}
+  .head{grid-template-columns:1fr;gap:14px}
+  .head p{justify-self:start}
+  .steps{grid-template-columns:1fr 1fr}
+  .step:nth-child(2){border-right:0}
+  .step:nth-child(-n+2){border-bottom:1px solid var(--line2)}
+  .notes{grid-template-columns:1fr;gap:14px}
+  .ex-grid{grid-template-columns:1fr 1fr}
+  .ex .fr{height:140px}
+  .foot-grid{grid-template-columns:1fr;gap:18px}
+  #weave{height:126px}
+  #pixText{height:70px}
+  .sheet{width:100vw;height:92vh;margin:auto 0 0;box-shadow:none;display:block;overflow:auto;-webkit-overflow-scrolling:touch}
+  .sheet-top{position:sticky;top:0;z-index:6}
+  .sheet-body{display:block;overflow:visible}
+  .pcol{display:block;border-right:0;border-bottom:1px solid var(--ink);padding:12px 12px 16px}
+  .stage{height:min(42vh,300px);flex:none}
+  .tcol{padding:22px 16px 40px;overflow:visible}
+  .hrow{grid-template-columns:52px 1fr auto;gap:12px}
+  .hrow p{grid-column:2/4}
+  .hrow .go{grid-row:1;grid-column:3}
+  .hero .stats div{padding-right:14px;margin-right:14px}
+  .stats b{font-size:21px}
+  .hv-tag{display:none}
+  .seal{right:10px;width:84px;height:84px;font-size:15px;box-shadow:5px 5px 0 rgba(10,10,10,.9)}
+  .hv-photo.inset{width:48%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv,.hero h1 .ln>span,.lede,.acts,.stats,.hero-vis,.hero-kick{animation:none!important;transform:none!important;opacity:1!important}
+  .route-path.draw{animation:none;stroke-dashoffset:0}
+  .stamp b{animation:none;opacity:1}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="mark">酉</span>
+      <span class="brandtxt"><b>酉州寻遗</b><em>YOUZHOU QUEST</em></span>
+    </a>
+    <nav class="links" aria-label="页面导航">
+      <a href="#map-section">地图</a>
+      <a href="#guide">玩法</a>
+      <a href="#heritage">非遗</a>
+      <a href="#fieldnotes">照片</a>
+      <a href="#exhibits">展陈</a>
+    </nav>
+    <div class="prog">
+      <span class="pips" id="pips" aria-hidden="true"></span>
+      <b id="progNum">0 / 8</b>
+      <button class="loginbtn" id="loginBtn">登录</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="wrap hero-top">
+      <div class="hero-copy">
+        <p class="kick hero-kick"><i></i>重庆酉阳 · 08 站非遗实景</p>
+        <h1><span class="ln"><span>酉州</span></span><span class="ln"><span><i>寻遗</i></span></span></h1>
+        <p class="lede">南门乘观光车到北门，沿 1.2 公里主街走完 8 个点位。点地图编号看现场照，做点位任务，集八枚纹样。</p>
+        <div class="acts">
+          <a class="btn notch" href="#map-section"><span>看地图</span><span class="arw">→</span></a>
+          <a class="tlink" href="#guide">玩法</a>
+        </div>
+        <div class="stats">
+          <div><b>08</b><span>路线节点 / STOPS</span></div>
+          <div><b>1.2<small style="font-size:13px"> KM</small></b><span>主街路程 / WALK</span></div>
+          <div><b>30</b><span>现场照片 / PHOTOS</span></div>
+        </div>
+      </div>
+      <div class="hero-vis">
+        <span class="hv-tag">FIELD ARCHIVE · 2026 · YOUYANG</span>
+        <figure class="hv-photo main"><img src="assets/photos/01.webp" alt="酉州古城城门与石阶" width="900" height="1200"></figure>
+        <figure class="hv-photo inset"><img src="assets/photos/04.webp" alt="酉阳非遗馆门脸" loading="lazy"></figure>
+        <div class="seal">非遗<br>解密<small>08 SEALS</small></div>
+      </div>
+    </div>
+    <div class="band">
+      <canvas id="weave" aria-hidden="true"></canvas>
+      <div class="band-meta"><span>XILANKAPU · PIXEL WEAVE / 西兰卡普经纬像素</span><span>CELL 14PX · 5 COLORS</span></div>
+    </div>
+  </section>
+
+  <div class="marq" aria-hidden="true">
+    <div class="marq-track" id="marq"></div>
+  </div>
+
+  <!-- 01 地图 -->
+  <section class="wrap section" id="map-section">
+    <div class="head rv">
+      <div>
+        <p class="kick"><i></i>01 / MAP</p>
+        <h2>任务地图</h2>
+      </div>
+      <p>按八个点位的实际经纬度绘制，上为北。点方块看详情：现场照、非遗背景、现场任务、一道问题。</p>
+    </div>
+    <div class="map-grid">
+      <div class="map-panel">
+        <div class="st-legend" role="group" aria-label="点位筛选">
+          <button class="chip on" data-filter="all">全部 08</button>
+          <button class="chip" data-filter="craft">织与绣</button>
+          <button class="chip" data-filter="history">馆与史</button>
+          <button class="chip" data-filter="dance">歌舞</button>
+          <button class="chip" data-filter="food">土家味道</button>
+        </div>
+        <div id="mapSvg"></div>
+        <div class="map-note">
+          <b>GCJ-02</b> · 等距投影 · 上为北<br>
+          主街约 1.2 KM，8 个点位
+        </div>
+      </div>
+      <aside class="route-panel">
+        <div class="route-top">
+          <div class="row"><h3>解密路线</h3><strong id="progText">0 / 8</strong></div>
+          <p>南门乘车到北门，从 01 号往南走 8 站。进度只存本机。</p>
+          <div class="bar"><i id="progBar"></i></div>
+        </div>
+        <div class="route-list" id="routeList"></div>
+        <div class="route-foot">
+          <span>DX 08 · SEAL 08</span>
+          <button id="resetProg">重置本机进度</button>
+        </div>
+      </aside>
+    </div>
+    <div class="done-bar" id="doneBar">
+      <div>
+        <h3>八枚印记集齐</h3>
+        <p>路线走完。保留现场记录，别打扰商户和演出现场。</p>
+      </div>
+      <span class="kick"><i></i>QUEST COMPLETE</span>
+    </div>
+  </section>
+
+  <!-- 02 玩法 -->
+  <section class="wrap section" id="guide">
+    <div class="head rv">
+      <div>
+        <p class="kick"><i></i>02 / RULES</p>
+        <h2>玩法</h2>
+      </div>
+    </div>
+    <div class="steps rv">
+      <article class="step"><span class="n">STEP 01</span><h3>定位</h3><p>南门领包，乘观光车到北门，从 01 号开始。</p></article>
+      <article class="step"><span class="n">STEP 02</span><h3>观察</h3><p>看织机、绣片、展牌、壁画。</p></article>
+      <article class="step"><span class="n">STEP 03</span><h3>解谜</h3><p>点位任务：连线、排序、填空、辨源。答错可重试。</p></article>
+      <article class="step"><span class="n">STEP 04</span><h3>集印</h3><p>八站集齐八枚纹样，终点桃源广场兑换手环。</p></article>
+    </div>
+    <div class="notes rv">
+      <p><strong>现场礼仪：</strong>拍摄前先问过对方。不用闪光灯，不挡通道。美食点不用消费。</p>
+      <p><strong>安全边界：</strong>不进施工围挡，不翻护栏。临时关闭以现场为准。</p>
+    </div>
+  </section>
+
+  <!-- 03 非遗索引 -->
+  <section class="wrap section" id="heritage">
+    <div class="head rv">
+      <div>
+        <p class="kick"><i></i>03 / INDEX</p>
+        <h2>非遗分类</h2>
+      </div>
+      <p>八个点分四类，便于讲解和复盘。</p>
+    </div>
+    <div class="hlist rv">
+      <article class="hrow">
+        <span class="ix">01–03 / 05</span>
+        <div><h3>织与绣</h3><span class="tags">西兰卡普 · 酉州苗绣 · 太阳纹 / 四十八勾 / 万字纹 / 蝴蝶纹</span></div>
+        <p>从织机与老绣片看经纬和针法，再看它们怎么变成文创。</p>
+        <span class="go"><button data-open="1">打开 01 <span>→</span></button></span>
+      </article>
+      <article class="hrow">
+        <span class="ix">04 / 07</span>
+        <div><h3>文献与壁画</h3><span class="tags">酉州文学馆 · 民族融合壁画区 · 云纹 / 花纹</span></div>
+        <p>地方志记迁徙与建制，壁画按时间画三族共居。</p>
+        <span class="go"><button data-open="4">打开 04 <span>→</span></button></span>
+      </article>
+      <article class="hrow">
+        <span class="ix">06</span>
+        <div><h3>摆手舞</h3><span class="tags">摆手堂 · 回纹</span></div>
+        <p>动作来自播种、插秧、收割、狩猎。</p>
+        <span class="go"><button data-open="6">打开 06 <span>→</span></button></span>
+      </article>
+      <article class="hrow">
+        <span class="ix">08</span>
+        <div><h3>土家味道</h3><span class="tags">八大碗 · 油茶汤 · 苕粉烧饼 · 水纹</span></div>
+        <p>节庆待客、日常早点、劳作补给，各对应一样吃食。</p>
+        <span class="go"><button data-open="8">打开 08 <span>→</span></button></span>
+      </article>
+    </div>
+  </section>
+
+  <!-- 04 现场图鉴 -->
+  <section class="wrap section" id="fieldnotes">
+    <div class="head rv">
+      <div>
+        <p class="kick"><i></i>04 / PHOTOS</p>
+        <h2>现场照片</h2>
+      </div>
+      <p>八个点位之外的街巷细节。左右翻，点开看大图。</p>
+    </div>
+    <div class="caro rv">
+      <div class="caro-view" id="caroView">
+        <div class="caro-track" id="caroTrack"></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <div class="caro-nav">
+        <span class="counter" id="caroCount">01 / 09</span>
+        <button class="arrow" id="caroPrev" aria-label="上一张">←</button>
+        <button class="arrow" id="caroNext" aria-label="下一张">→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 展陈位 -->
+  <section class="wrap section" id="exhibits">
+    <div class="head rv">
+      <div>
+        <p class="kick"><i></i>05 / SLOTS</p>
+        <h2>展陈位</h2>
+      </div>
+      <p>每站留一格展陈照（01–08），当前用门脸照占位。上传后替换，玩家自己拍的照片另存，不覆盖。</p>
+    </div>
+    <div class="ex-grid rv" id="exGrid"></div>
+    <p class="notes rv" style="display:block;margin-top:22px">
+      <span style="color:var(--ink)">命名：</span>01.webp 到 08.webp 对应点位。建议 4:3 或 3:2 横构图，短边 ≥1200px。展陈照不参与进度。
+    </p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="pixband"><canvas id="pixText" aria-hidden="true"></canvas></div>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="foot-mark"><span>酉</span><b>酉州寻遗 · 非遗实景解密</b></div>
+      <p>点位与玩法按《酉州寻遗》展板与卡片定稿文案整理：南门乘观光车至北门，再沿主街向南走完 8 站。坐标用于导览校准，铺位以现场标识为准。</p>
+    </div>
+    <div>
+      <p>内容参考：<a href="https://youyang.gov.cn/zjyy/mswh/" target="_blank" rel="noopener">酉阳县政府 · 民俗文化</a>、<a href="http://szb.yyxww.net/html/2025-07/03/content_101632_18674303.htm" target="_blank" rel="noopener">酉阳报 · 非遗之美</a>。照片为用户提供的现场素材。</p>
+      <p style="margin-top:10px">字体 Sneak。制图：等距投影 GCJ-02。2026 · 重庆酉阳。</p>
+    </div>
+  </div>
+</footer>
+
+<!-- 点位详情 -->
+<dialog id="pointDialog">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="kick"><i></i><span id="dialogNumber">POINT 01 / 08</span></span>
+      <button class="xbtn" id="closeDialog" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="pcol">
+        <div class="stage" id="stage">
+          <span class="tag" id="stageTag">展陈位 01</span>
+          <img id="stageImg" alt="">
+        </div>
+        <div class="stage-cap"><span id="stageCap"></span><span id="stageCount"></span></div>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="pzone">
+          <div class="ph"><h4>点位照片墙</h4><span id="playerState">读取中</span></div>
+          <div class="gal-mini" id="galMini"></div>
+          <div class="pacts">
+            <button class="mini" id="galAdd2">＋ 拍照 / 上传</button>
+            <button class="mini g" id="galOpen">看全部</button>
+          </div>
+          <p class="pzone-note">照片存在云端，所有人都能看，只有本人能删。</p>
+        </div>
+      </div>
+      <div class="tcol">
+        <div class="pn" id="pNumber">POINT 01 / 08</div>
+        <h2 id="pTitle"></h2>
+        <div class="sub" id="pSub"></div>
+        <h3>背景</h3>
+        <p id="pDesc"></p>
+        <div class="task"><strong>现场任务</strong><p id="pTask"></p></div>
+        <p class="vnote" id="pNote" hidden></p>
+        <div class="quiz" id="pQuiz"></div>
+        <button class="btn notch checkin" id="checkin"></button>
+        <div class="coords" id="pCoords"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="lightbox" class="lightbox">
+  <button class="xbtn" id="closeLightbox" aria-label="关闭大图">✕</button>
+  <img id="lbImg" alt="现场照片大图">
+</dialog>
+
+<!-- 现场照片墙：浏览所有人上传 + 自己上传 -->
+<dialog id="gallery">
+  <div class="gal">
+    <div class="gal-top">
+      <span class="kick"><i></i><span id="galTitle">现场照片</span></span>
+      <span class="gal-count" id="galCount"></span>
+      <button class="xbtn" id="galClose" aria-label="关闭照片墙">✕</button>
+    </div>
+    <div class="gal-body" id="galBody"></div>
+    <div class="gal-foot">
+      <p id="galHint">左右滑动看所有人的照片</p>
+      <div class="gal-acts">
+        <button class="mini" id="galAdd">＋ 拍照 / 上传</button>
+        <button class="mini g" id="galReload">刷新</button>
+      </div>
+    </div>
+    <input type="file" accept="image/*" capture="environment" id="galInput" hidden>
+  </div>
+</dialog>
+
+<!-- 手机号验证码登录 -->
+<dialog id="login">
+  <form class="lg" id="lgForm" method="dialog">
+    <h3>登录后上传</h3>
+    <p class="lg-sub">手机号验证码，一次登录长期有效。</p>
+    <label class="lg-field"><span>手机号</span>
+      <input id="lgPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="11 位手机号">
+    </label>
+    <p class="lg-err" id="lgErr"></p>
+    <label class="lg-field"><span>验证码</span>
+      <span class="lg-code"><input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码">
+      <button type="button" id="lgSend">获取验证码</button></span>
+    </label>
+    <div class="lg-acts">
+      <button type="submit" class="btn notch" id="lgSubmit">登录</button>
+      <button type="button" class="mini g" id="lgClose">取消</button>
+    </div>
+    <p class="lg-note">登录只用于标识照片上传者，不显示手机号。已在同一设备登录过会保持状态。</p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 云服务 SDK（本地托管 IIFE 构建，全局 WorkBuddyCloud） -->
+<script src="assets/sdk/workbuddy-cloud.global.js"></script>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- 数据 ---------- */
+const photoNames = {
+  "01":"酉州古城门脸","02":"古城街巷 · 52号附近","03":"古城街巷与门脸","04":"酉阳非遗馆 · 55号",
+  "05":"织造工作坊门脸","06":"工作坊织机与展墙","07":"后溪霉豆腐门脸","08":"土家苕粉门脸",
+  "09":"土家油茶汤门脸","10":"土家腊味门脸","11":"17号建筑","12":"文学馆 · 土司府门脸",
+  "13":"24号客栈","14":"原乡老师工作室","15":"街巷牌坊","16":"巷内壁画",
+  "17":"土家美食壁画","18":"街巷几何纹样铺装","19":"文学馆 · 八部大王祭说明牌","20":"摆手堂正面",
+  "21":"摆手堂广场","22":"摆手堂侧面","23":"古城演艺空间","24":"三抚松风牌坊",
+  "25":"灯笼与花饰","26":"古城文创街巷门脸","27":"非遗旗帜与木窗","28":"酉阳文学会客厅",
+  "29":"酉阳非遗馆近景","30":"原始任务路线图"
+};
+const points = [
+  {id:1,cat:"craft",title:"西兰卡普展销馆",short:"传统铺盖 · 当代文创",motif:"太阳纹",lat:28.866250,lng:108.763480,face:"04",photos:["04","29","18"],
+   task:"任务：观察 + 连线。找一件传统用途、一件当代新品，把「传统被面 / 祭祀配饰 / 服饰衣边」连到对应的新用途。",
+   description:"西兰卡普是土家族传统织锦，土家语意为「花铺盖」，2006 年列入首批国家级非遗。展销馆里既有被面、服饰等传统用品，也有包袋、挂画、首饰等文创。",
+   question:"传统被面在今天最可能变成什么？",options:["手提包、钱包","装饰挂画","首饰、书签"],answer:1},
+  {id:2,cat:"craft",title:"西兰卡普手工工作坊",short:"通经断纬 · 隔三挑五",motif:"四十八勾",lat:28.865750,lng:108.763520,face:"05",photos:["05","06"],
+   task:"任务：观察 + 填空。看织机构造，补全三项：挑花技法、织造方式、成品特点。",
+   description:"坊内有大型织机与传统老织机。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭传承人心中纹样逐排织就，没有固定模板。",
+   question:"西兰卡普挑花的口诀是？",options:["隔三挑五","隔五挑三","满铺挑花"],answer:0},
+  {id:3,cat:"history",title:"酉州非遗馆",short:"百年绣片 · 工序图解",motif:"万字纹",lat:28.865150,lng:108.763540,face:"12",photos:["12","19"],
+   task:"任务：排序。对照馆内工序图，把 8 道工序排出先后：选料脱胶、染色、图案设计、挑花结本、牵经定综、上机织造、打纬修边、成品整理。",
+   description:"馆藏明清至民国时期的西兰卡普与苗绣老绣片，并用图解与影像呈现织造工序，可对比土家织锦与苗绣在纹样、配色和针法上的差别。",
+   question:"西兰卡普织造的第一道工序是？",options:["选料脱胶","图案设计","牵经定综"],answer:0},
+  {id:4,cat:"history",title:"酉州文学馆",short:"地方志 · 族群迁徙",motif:"云纹",lat:28.863750,lng:108.763650,face:"28",photos:["28","19"],
+   task:"任务：查文献。翻地方志，填三个关键年份和朝代：改土归流设县、土家族确认为单一民族、土司制度终止的朝代。",
+   description:"酉州地处渝东南武陵山区，土家族先民多次迁徙在此定居，与苗、汉杂居。馆藏地方志与文史资料记录古城建制沿革、民俗变迁与族群脉络。",
+   question:"酉阳改土归流、正式设县在哪一年？",options:["1735 年","1912 年","1956 年"],answer:0},
+  {id:5,cat:"craft",title:"苗绣工作坊",short:"苗土交融 · 针法新生",motif:"蝴蝶纹",lat:28.861686,lng:108.763030,face:"26",photos:["26","27","18"],
+   task:"任务：辨源。给四个纹样标来源（苗 / 土家 / 共有）：蝴蝶妈妈纹、四十八勾纹、万字回纹、傩面纹样。",
+   description:"苗绣 2006 年列入首批国家级非遗。酉阳苗绣融合渝湘黔边区苗族针法与土家族审美，纹样多取自苗族古歌与自然万物。",
+   question:"「蝴蝶妈妈」纹样来自哪个民族？",options:["苗族","土家族","汉族"],answer:0},
+  {id:6,cat:"dance",title:"摆手堂",short:"祭祀古堂 · 动作溯源",motif:"回纹",lat:28.860350,lng:108.764500,face:"20",photos:["20","22","21","23"],
+   task:"任务：连线。看教学视频，把四个动作对应到劳动场景：翻手摆臂、弯腰挥臂、转腕打圈、平端收臂。",
+   description:"土家族摆手舞 2006 年列入首批国家级非遗，是祭祀与节庆中的传统舞蹈，动作多模仿播种、插秧、收割、狩猎。",
+   question:"摆手舞的动作原型主要来自？",options:["劳动场景","战争阵法","宫廷乐舞"],answer:0},
+  {id:7,cat:"history",title:"民族融合壁画区",short:"三族共居 · 时间轴",motif:"花纹",lat:28.858750,lng:108.765120,face:"16",photos:["16","15","24"],
+   task:"任务：排序。把四个事件按时间从早到晚排好：先民迁徙入酉、三族杂居、改土归流、当代非遗保护。",
+   description:"酉州自古为苗、土家、汉三族杂居之地。壁画以时间为轴，从先民迁徙入酉、三族共居，到改土归流商贸兴盛与当代非遗保护。",
+   question:"壁画时间轴上最早的事件是？",options:["先民迁徙入酉","改土归流","当代非遗保护"],answer:0},
+  {id:8,cat:"food",title:"土家美食打卡区",short:"八大碗 · 油茶汤",motif:"水纹",lat:28.858050,lng:108.765330,face:"09",photos:["09","08","17"],
+   task:"任务：配对。把食物和它的民俗场景配对：土家八大碗、油茶汤、苕粉烧饼。",
+   description:"土家饮食顺应山地环境。油茶汤驱寒饱腹，是土家人的早餐；八大碗承载节庆待客；苕粉、烧饼伴随日常劳作。",
+   question:"土家八大碗通常出现在什么场合？",options:["节庆宴席待客","日常早点","路边零食"],answer:0}
+];
+const fieldPhotos = [["02","古城街巷 · 52号附近"],["03","古城街巷与门脸"],["11","17号建筑"],["13","24号客栈"],
+  ["14","原乡老师工作室"],["15","街巷牌坊"],["16","巷内壁画"],["24","三抚松风牌坊"],["25","灯笼与花饰"]];
+
+/* 展陈位：留空则用门脸照占位；填 https 图片链接后即替换为正式展陈照 */
+const exhibitSlot = {1:"",2:"",3:"",4:"",5:"",6:"",7:"",8:""};
+
+const KEY="youzhou-quest-v2";
+const pad=n=>String(n).padStart(2,"0");
+const photoPath=id=>`assets/photos/${id}.webp`;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const byId=id=>points.find(p=>p.id===Number(id));
+const reduceMotion=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+let completed=new Set();
+try{ completed=new Set(JSON.parse(localStorage.getItem(KEY)||"[]").map(Number).filter(n=>n>=1&&n<=8)); }catch(e){}
+let activePoint=null, activeShot=0, filter="all", caroIndex=0;
+
+/* 玩家留影（仅本机） */
+const memory={};
+const pKey=id=>`youzhou-shot-${id}`;
+function getShot(id){ try{return localStorage.getItem(pKey(id))||memory[id]||null;}catch(e){return memory[id]||null;} }
+function setShot(id,v){ memory[id]=v||""; try{ if(v)localStorage.setItem(pKey(id),v); else localStorage.removeItem(pKey(id)); return true; }catch(e){ return false; } }
+
+/* ---------- 通用 ---------- */
+let toastTimer;
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2600); }
+
+/* ---------- 进度 ---------- */
+function updateProgress(){
+  const n=completed.size, pct=n/8*100;
+  $("#progNum").textContent=`${n} / 8`;
+  $("#progText").textContent=`${n} / 8`;
+  $("#progBar").style.width=pct+"%";
+  $("#doneBar").classList.toggle("show",n===8);
+  $("#pips").innerHTML=points.map(p=>`<i class="${completed.has(p.id)?"on":""}"></i>`).join("");
+  $$(".ri").forEach(el=>{
+    const done=completed.has(Number(el.dataset.point));
+    el.classList.toggle("done",done);
+    el.querySelector(".s").textContent=done?"已集印":"待探索";
+  });
+  $$(".st").forEach(g=>{
+    const id=Number(g.dataset.point);
+    g.classList.toggle("done",completed.has(id));
+  });
+  if(activePoint) updateCheckin();
+}
+
+/* ---------- 路线列表 ---------- */
+function renderRoutes(){
+  $("#routeList").innerHTML=points.map(p=>`
+    <button class="ri${completed.has(p.id)?" done":""}" data-point="${p.id}" data-cat="${p.cat}">
+      <span class="n">${pad(p.id)}</span>
+      <span><b>${p.title}</b><small>${p.short}${getShot(p.id)?" · 已留影":""}</small></span>
+      <span class="s">${completed.has(p.id)?"已集印":"待探索"}</span>
+    </button>`).join("");
+}
+
+/* ---------- 地图 SVG ---------- */
+const MAP_W=660, MAP_H=680;
+const latN=28.86630, latS=28.85805, lngW=108.76290, lngE=108.76545;
+const px=lng=>((lng-lngW)/(lngE-lngW))*(MAP_W-190)+150;
+const py=lat=>((latN-lat)/(latN-latS))*(MAP_H-140)+70;
+
+function renderMap(){
+  const mob=innerWidth<760;
+  const MOB_TAG={1:"展销馆",2:"工作坊",3:"非遗馆",4:"文学馆",5:"苗绣",6:"摆手堂",7:"壁画区",8:"美食区"};
+  const plot={x0:172,x1:492,y0:mob?112:64,y1:618};
+  const pos=points.map(p=>{
+    const u=(p.lng-lngW)/(lngE-lngW), v=(latN-p.lat)/(latN-latS);
+    return {p,x:plot.x0+u*(plot.x1-plot.x0),y:plot.y0+v*(plot.y1-plot.y0)};
+  });
+  const GAP=mob?31:37, MINY=46, MAXY=MAP_H-26;
+  const place=(arr,anchor)=>{
+    let prev=-1e9;
+    arr.forEach(o=>{ o.ly=Math.max(o.y+(mob?5:-7),prev+GAP,MINY); prev=o.ly; });
+    if(arr.length){
+      const over=arr[arr.length-1].ly-MAXY;
+      if(over>0) arr.forEach(o=>{ o.ly-=over; });
+      for(let i=arr.length-1;i>0;i--){ if(arr[i].ly-arr[i-1].ly<GAP) arr[i-1].ly=arr[i].ly-GAP; }
+    }
+    arr.forEach(o=>{ o.ax=anchor; });
+  };
+  if(mob){
+    place(pos.slice().sort((a,b)=>a.y-b.y),"start");
+    const top=pos.find(o=>o.p.id===1); if(top) top.ly=Math.max(26,top.ly-20);
+  }else{
+    place(pos.filter(o=>o.x<=342).sort((a,b)=>a.y-b.y),"start");
+    place(pos.filter(o=>o.x>342).sort((a,b)=>a.y-b.y),"end");
+  }
+
+  const rs=mob?27:23, ri=mob?15:13;
+  const nodes=pos.map(({p,x,y,ly,ax})=>{
+    const lx=ax==="start"?x+(mob?30:30):x-30;
+    const needLead=mob?Math.abs(ly-y)>9:Math.abs(ly-y)>3;
+    const lead=needLead?`<line class="lead" x1="${ax==="start"?x+(mob?19:14):x-14}" y1="${y}" x2="${lx-(ax==="start"?4:-4)}" y2="${ly}"/>`:"";
+    const label=mob?MOB_TAG[p.id]:p.title;
+    return `${lead}<g class="st" data-point="${p.id}" data-cat="${p.cat}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+      <rect class="ring" x="${-rs}" y="${-rs}" width="${rs*2}" height="${rs*2}"/>
+      <rect x="${-ri}" y="${-ri}" width="${ri*2}" height="${ri*2}"/>
+      <text class="num" x="0" y="${mob?5.5:4.5}" text-anchor="middle">${pad(p.id)}</text>
+      <g class="lbl" transform="translate(${(lx-x).toFixed(1)},${(ly-y).toFixed(1)})">
+        <text x="0" y="0" text-anchor="${ax}">${label}</text>
+        ${mob?"":`<text class="sub" x="0" y="13" text-anchor="${ax}">${p.short}</text>`}
+      </g>
+    </g>`;
+  }).join("");
+
+  const order=[1,2,3,4,5,6,7,8];
+  const d=order.map((id,i)=>{
+    const o=pos.find(v=>v.p.id===id);
+    return `${i?"L":"M"}${o.x.toFixed(1)},${o.y.toFixed(1)}`;
+  }).join(" ");
+
+  const dots=[];
+  for(let gx=28;gx<MAP_W;gx+=26) for(let gy=24;gy<MAP_H;gy+=26)
+    dots.push(`<circle class="map-bg-dot" cx="${gx}" cy="${gy}" r="1"/>`);
+
+  $("#mapSvg").innerHTML=`
+  <svg class="map-svg${mob?" mob":""}" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="酉州古城八处点位投影地图">
+    <g>${dots.join("")}</g>
+    <path class="route-path${reduceMotion?"":" draw"}" d="${d}"/>
+    ${nodes}
+    <g transform="translate(${MAP_W-64},52)">
+      <text class="compass" x="26" y="0" text-anchor="end">N</text>
+      <line x1="4" y1="6" x2="4" y2="34" stroke="#0A0A0A" stroke-width="1"/>
+      <path d="M4 4 L0 14 L8 14 Z" fill="#0A0A0A"/>
+      <line x1="4" y1="52" x2="30" y2="52" stroke="#0A0A0A" stroke-width="1"/>
+      <line x1="4" y1="48" x2="4" y2="56" stroke="#0A0A0A" stroke-width="1"/>
+      <line x1="30" y1="48" x2="30" y2="56" stroke="#0A0A0A" stroke-width="1"/>
+      <text class="compass" x="4" y="70">0 — 200 M</text>
+    </g>
+    <text class="compass" x="${MAP_W-16}" y="${MAP_H-14}" text-anchor="end">SCHEMATIC · GCJ-02</text>
+  </svg>`;
+}
+
+function applyFilter(){
+  $$(".st").forEach(g=>g.classList.toggle("dim",filter!=="all"&&g.dataset.cat!==filter));
+  $$(".ri").forEach(el=>{ el.hidden=filter!=="all"&&el.dataset.cat!==filter; });
+  $$(".chip").forEach(c=>c.classList.toggle("on",c.dataset.filter===filter));
+}
+
+/* ---------- 现场图鉴 轮播 ---------- */
+function renderCarousel(){
+  $("#caroTrack").innerHTML=fieldPhotos.map(([id,name])=>`
+    <div class="slide"><button data-photo="${id}" aria-label="查看照片 ${name}">
+      <span class="fr"><img src="${photoPath(id)}" alt="${name}" loading="lazy"></span>
+      <span class="cap"><i>${name}</i><b>P${id}</b></span>
+    </button></div>`).join("");
+  updateCarousel(true);
+}
+function slideStep(){
+  const track=$("#caroTrack"), first=track.firstElementChild;
+  if(!first) return 0;
+  const gap=14;
+  return first.getBoundingClientRect().width+gap;
+}
+function maxIndex(){
+  const step=slideStep()||1, view=$("#caroView").clientWidth;
+  const visible=Math.max(1,Math.round((view+14)/step));
+  return Math.max(0,fieldPhotos.length-visible);
+}
+function updateCarousel(reset){
+  if(reset) caroIndex=0;
+  caroIndex=Math.max(0,Math.min(caroIndex,maxIndex()));
+  $("#caroTrack").style.transform=`translateX(${(-caroIndex*slideStep()).toFixed(1)}px)`;
+  $("#caroCount").textContent=`${pad(caroIndex+1)} / ${pad(fieldPhotos.length)}`;
+  $("#caroPrev").disabled=caroIndex===0;
+  $("#caroNext").disabled=caroIndex>=maxIndex();
+}
+
+/* ---------- 展陈位 ---------- */
+function renderExhibits(){
+  $("#exGrid").innerHTML=points.map(p=>{
+    const hosted=exhibitSlot[p.id];
+    const src=hosted||photoPath(p.face);
+    return `<button class="ex ${hosted?"":"pending"}" data-open="${p.id}" aria-label="打开 ${p.title}">
+      <span class="fr"><span class="slot">SLOT ${pad(p.id)}</span><img src="${src}" alt="${p.title} 展陈位" loading="lazy"></span>
+      <span class="meta"><b>${pad(p.id)} · ${p.title}</b>
+        <span>${hosted?"展陈照已就位":"门脸照占位"}</span></span>
+    </button>`;
+  }).join("");
+}
+
+/* ---------- 像素织锦带 ---------- */
+function drawWeave(){
+  const cv=$("#weave"); if(!cv) return;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  const W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+  const cell=14, cols=Math.ceil(W/cell), rows=Math.ceil(H/cell);
+  const P=["#FFFFFF","#E0492A","#3B5BD9","#F5C518","#D8FF00","#0A0A0A"];
+  let seed=20261210;
+  const rnd=()=> (seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+
+  // 西兰卡普：上下窄边框 + 中间主纹样带
+  const borderA=rows>=9?2:1, borderB=rows>=9?3:2;
+  const mainTop=borderA, mainBot=rows-borderB;
+  const colors=[];
+  for(let r=0;r<rows;r++){ colors[r]=[]; for(let c=0;c<cols;c++) colors[r][c]=null; }
+
+  for(let c=0;c<cols;c++){
+    // 上下边框：黑齿为主，黄色只在齿尖点一下
+    for(let r=0;r<borderA;r++) colors[r][c]=(r===0&&c%4===0)?P[3]:((c%2===0&&r%2===0)?P[5]:null);
+    for(let r=mainBot;r<rows;r++){
+      const k=r-mainBot;
+      colors[r][c]=(k===0)?P[5]:((c%8===0)?P[1]:((c%2===0&&k%2===0)?P[5]:null));
+    }
+    // 主带：菱形 / 折线 / 十字 三种母题轮换；主体墨黑，红蓝黄只做稀疏点缀
+    const motif=[0,1,2][Math.floor(c/6)%3];
+    for(let r=mainTop;r<mainBot;r++){
+      const t=(r-mainTop)/(mainBot-mainTop);
+      const center=Math.abs(t-0.5)*2;
+      let on=false, col=P[5];
+      if(motif===0){ // 菱形
+        on=(Math.abs(center*3 - (0.5+0.5*Math.sin(c*0.55)))<0.9);
+        col=(c%17===0)?P[1]:((c%11===0)?P[2]:P[5]);
+      }else if(motif===1){ // 折线
+        on=(Math.abs((r+c)%9-4)<2);
+        col=(r%9===0)?P[3]:P[5];
+      }else{ // 十字 / 点
+        on=((c%5<2?(Math.abs(center-0.5)<0.28):(Math.abs(t-0.5)<0.12)));
+        col=(c%23===0)?P[2]:P[5];
+      }
+      if(on && rnd()>0.16) colors[r][c]=col;
+      else if(rnd()>0.96) colors[r][c]=P[1];
+    }
+  }
+
+  let col=0;
+  const stepDraw=()=>{
+    const step=reduceMotion?cols:(innerWidth<760?4:3);
+    const limit=Math.min(cols,col+step);
+    for(;col<limit;col++){
+      for(let r=0;r<rows;r++){
+        const v=colors[r][col]; if(!v) continue;
+        g.fillStyle=v;
+        g.fillRect(col*cell,r*cell,cell-1,cell-1);
+      }
+    }
+    if(col<cols) setTimeout(stepDraw,38);   // 固定节拍推进 = 织机一梭一梭的步进感
+    else {
+      // 收尾：梭子扫光（红→黄，steps 分帧）
+      const sweep=document.createElement("div");
+      sweep.style.cssText=`position:absolute;top:0;bottom:26px;width:56px;left:-60px;pointer-events:none;
+        background:linear-gradient(90deg,transparent,rgba(224,73,42,.55),rgba(245,197,24,.35),transparent);`;
+      cv.parentElement.appendChild(sweep);
+      if(!reduceMotion){
+        sweep.animate([{left:"-60px"},{left:"100%"}],{duration:2400,iterations:2,easing:"steps(24)"})
+          .onfinish=()=>sweep.remove();
+      } else sweep.remove();
+    }
+  };
+  stepDraw();
+}
+
+/* ---------- 像素字带 ---------- */
+function drawPixelText(){
+  const cv=$("#pixText"); if(!cv) return;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  const W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+  const block=Math.max(4,Math.round(W/170));
+  const text="YOUZHOU QUEST / 08 STOPS / 1.3 KM";
+  const small=document.createElement("canvas");
+  const fs=9;
+  small.width=Math.ceil(W/block)+2; small.height=Math.ceil(H/block)+2;
+  const s=small.getContext("2d");
+  s.font=`500 ${fs}px "Sneak",${getComputedStyle(document.body).getPropertyValue("--mono")},monospace`;
+  s.textBaseline="middle";
+  const tw=s.measureText(text).width;
+  s.font=`500 ${Math.min(fs, fs*(small.width-4)/Math.max(1,tw))}px "Sneak",monospace`;
+  s.fillStyle="#0A0A0A"; s.textAlign="center";
+  s.fillText(text, small.width/2, small.height/2);
+  const data=s.getImageData(0,0,small.width,small.height).data;
+  for(let y=0;y<small.height;y++)for(let x=0;x<small.width;x++){
+    const a=data[(y*small.width+x)*4+3];
+    if(a>120){
+      g.fillStyle=(x+y)%17===0?"#E0492A":"#0A0A0A";
+      g.fillRect(x*block,y*block,block-1,block-1);
+    }
+  }
+}
+
+/* ---------- 详情弹窗 ---------- */
+function shotsOf(p){
+  const lede=p.photos[0];
+  const rest=p.photos.slice(1);
+  return [{kind:"exhibit",id:lede,name:"展陈位 · "+(photoNames[lede]||"门脸"),src:exhibitSlot[p.id]||photoPath(lede)}]
+    .concat(rest.map(id=>({kind:"field",id,name:photoNames[id]||"现场照片",src:photoPath(id)})));
+}
+function openPoint(id){
+  const p=byId(id); if(!p) return;
+  activePoint=p.id; activeShot=0;
+  $("#dialogNumber").textContent=`POINT ${pad(p.id)} / 08`;
+  $("#pNumber").textContent=`POINT ${pad(p.id)} / 08`;
+  $("#pTitle").textContent=p.title;
+  $("#pSub").textContent=p.motif?`${p.short} · ${p.motif}`:p.short;
+  $("#pDesc").textContent=p.description;
+  $("#pTask").textContent=p.task;
+  $("#pNote").hidden=!p.note; $("#pNote").textContent=p.note||"";
+  $("#pCoords").innerHTML=`<span>${p.lat.toFixed(6)}, ${p.lng.toFixed(6)} · GCJ-02</span>
+    <a href="https://uri.amap.com/marker?position=${p.lng.toFixed(6)},${p.lat.toFixed(6)}&name=${encodeURIComponent(p.title)}&src=youzhou&coordinate=gaode&callnative=1" target="_blank" rel="noopener">在地图中打开 ↗</a>`;
+  renderStage(); renderQuiz(); updateCheckin();
+  $$(".ri").forEach(el=>el.classList.toggle("active",Number(el.dataset.point)===p.id));
+  $$(".st").forEach(g=>g.classList.toggle("active",Number(g.dataset.point)===p.id));
+  const d=$("#pointDialog");
+  if(!d.open){ d.showModal(); document.body.classList.add("lock"); }
+}
+function renderStage(){
+  const p=byId(activePoint); if(!p) return;
+  const shots=shotsOf(p);
+  activeShot=Math.max(0,Math.min(activeShot,shots.length-1));
+  const shot=shots[activeShot];
+  $("#stageImg").src=shot.src;
+  $("#stageImg").alt=`${p.title}：${shot.name}`;
+  $("#stageTag").textContent=shot.kind==="exhibit"?`展陈位 ${pad(p.id)}`:`现场照 P${shot.id}`;
+  $("#stageCap").textContent=shot.name;
+  $("#stageCount").textContent=`${activeShot+1} / ${shots.length}`;
+  $("#thumbs").innerHTML=shots.map((s,i)=>`<button class="thumb${i===activeShot?" on":""}" data-shot="${i}" aria-label="${s.name}"><img src="${s.src}" alt="" loading="lazy"></button>`).join("");
+  renderPlayer();
+}
+function renderPlayer(){
+  const p=byId(activePoint); if(!p) return;
+  const box=$("#galMini");
+  box.innerHTML=`<p class="empty">读取中…</p>`;
+  $("#playerState").textContent="…";
+  loadPhotos(p.id,{limit:6}).then(list=>{
+    if(activePoint!==p.id) return;
+    $("#playerState").textContent=list.length?`${list.length} 张`:"还没有照片";
+    box.innerHTML=list.length?list.map(r=>`<span class="gm"><img src="${r.url}" alt="${r.who} 上传的照片" loading="lazy"></span>`).join("")
+      :`<p class="empty">点「拍照 / 上传」传第一张。</p>`;
+  }).catch(err=>{
+    if(activePoint!==p.id) return;
+    const msg=String(err&&err.message||"");
+    if(msg.indexOf("需要登录")>=0){
+      $("#playerState").textContent="未登录";
+      box.innerHTML=`<p class="empty">登录后能看到这一站所有人传的照片。</p>`;
+      return;
+    }
+    box.innerHTML=`<p class="empty">照片读取失败</p>`;
+    $("#playerState").textContent="—";
+  });
+}
+function renderQuiz(){
+  const p=byId(activePoint), box=$("#pQuiz");
+  if(!p.question){ box.innerHTML=""; return; }
+  box.innerHTML=`<div class="q">解密问题：${p.question}</div>
+    ${p.options.map((o,i)=>`<button class="opt" data-opt="${i}"><span class="k">${String.fromCharCode(65+i)}</span><span>${o}</span></button>`).join("")}
+    <p class="fb" id="fb">${completed.has(p.id)?"本点印记已收集，可继续看照片。":"对照现场照片作答。"}</p>`;
+}
+function updateCheckin(){
+  const p=byId(activePoint); if(!p) return;
+  const done=completed.has(p.id), btn=$("#checkin");
+  btn.textContent=done?"印记已收集":"选一项作答";
+  btn.disabled=done;
+  btn.classList.toggle("is-done",done);
+}
+function stamp(id){
+  const p=byId(id), stage=$("#stage");
+  const el=document.createElement("div");
+  el.className="stamp";
+  el.innerHTML=`<b>${pad(id)}<small>已集印</small></b>`;
+  stage.appendChild(el);
+  setTimeout(()=>{el.classList.add("out"); setTimeout(()=>el.remove(),420);},1500);
+}
+function completePoint(id){
+  if(completed.has(id)) return;
+  completed.add(id);
+  try{ localStorage.setItem(KEY,JSON.stringify([...completed])); }catch(e){}
+  updateProgress(); updateCheckin(); stamp(id);
+  const p=byId(id); toast(`${pad(id)} 号印记已收集 · ${p.short}`);
+}
+function openLightbox(src,alt){
+  if(!src){ toast("该点位还没有可查看的照片"); return; }
+  $("#lbImg").src=src; $("#lbImg").alt=alt||"现场照片";
+  if(!$("#lightbox").open) $("#lightbox").showModal();
+  document.body.classList.add("lock");
+}
+function closeDlg(d){
+  d.close();
+  if(!$("#pointDialog").open && !$("#lightbox").open) document.body.classList.remove("lock");
+}
+function compress(file){
+  return new Promise((res,rej)=>{
+    if(!file||!/^image\//.test(file.type)) return rej(new Error("只支持图片文件"));
+    const fr=new FileReader();
+    fr.onerror=()=>rej(new Error("读取失败，重试一次"));
+    fr.onload=()=>{
+      const im=new Image();
+      im.onerror=()=>rej(new Error("无法解析这张图片"));
+      im.onload=()=>{
+        const max=1080, sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+        const w=Math.max(1,Math.round(im.naturalWidth*sc)), h=Math.max(1,Math.round(im.naturalHeight*sc));
+        const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+        const g=cv.getContext("2d"); g.fillStyle="#FFFFFF"; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
+        res(cv.toDataURL("image/jpeg",0.72));
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-point]");
+  if(t){ openPoint(Number(t.dataset.point)); return; }
+  const o=e.target.closest("[data-open]");
+  if(o){ openPoint(Number(o.dataset.open)); return; }
+  const f=e.target.closest("[data-filter]");
+  if(f){ filter=f.dataset.filter; applyFilter(); return; }
+  const opt=e.target.closest("[data-opt]");
+  if(opt){
+    const p=byId(activePoint), pick=Number(opt.dataset.opt), fb=$("#fb");
+    $$(".opt").forEach(x=>x.classList.remove("bad","good"));
+    if(pick===p.answer){ opt.classList.add("good"); fb.textContent="正确，印记已收集。"; completePoint(p.id); }
+    else { opt.classList.add("bad"); fb.textContent="再对照现场照片与介绍找一找。"; }
+    return;
+  }
+  const th=e.target.closest("[data-shot]");
+  if(th){ activeShot=Number(th.dataset.shot); renderStage(); return; }
+  const ph=e.target.closest("[data-photo]");
+  if(ph){ openGallery(null); return; }
+});
+
+$("#stage").addEventListener("click",()=>{
+  if(activePoint) openGallery(activePoint);
+});
+$("#galAdd2").addEventListener("click",()=>pickPhoto(activePoint));
+$("#galOpen").addEventListener("click",()=>openGallery(activePoint));
+$("#checkin").addEventListener("click",()=>{ if(activePoint&&!completed.has(activePoint)) toast("先在上面选一项作答"); });
+$("#closeDialog").addEventListener("click",()=>closeDlg($("#pointDialog")));
+$("#closeLightbox").addEventListener("click",()=>closeDlg($("#lightbox")));
+$("#pointDialog").addEventListener("click",e=>{ if(e.target===$("#pointDialog")) closeDlg($("#pointDialog")); });
+$("#lightbox").addEventListener("click",e=>{ if(e.target===$("#lightbox")) closeDlg($("#lightbox")); });
+$("#pointDialog").addEventListener("close",()=>{
+  activePoint=null;
+  $$(".ri").forEach(x=>x.classList.remove("active"));
+  $$(".st").forEach(x=>x.classList.remove("active"));
+  document.body.classList.remove("lock");
+});
+$("#lightbox").addEventListener("close",()=>{ if(!$("#pointDialog").open) document.body.classList.remove("lock"); });
+$("#resetProg").addEventListener("click",()=>{
+  if(!completed.size||confirm("确定清除本机保存的八处打卡进度吗？")){
+    completed.clear(); try{localStorage.removeItem(KEY);}catch(e){}
+    renderRoutes(); updateProgress(); toast("本机打卡进度已重置");
+  }
+});
+$("#caroPrev").addEventListener("click",()=>{ caroIndex--; updateCarousel(); });
+$("#caroNext").addEventListener("click",()=>{ caroIndex++; updateCarousel(); });
+let dragX=null;
+$("#caroView").addEventListener("pointerdown",e=>{ dragX=e.clientX; });
+$("#caroView").addEventListener("pointerup",e=>{
+  if(dragX===null) return;
+  const dx=e.clientX-dragX; dragX=null;
+  if(Math.abs(dx)>44){ caroIndex+= dx<0?1:-1; updateCarousel(); }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"&&$("#caroPrev")) caroIndex--;
+  if(e.key==="ArrowRight"&&$("#caroNext")) caroIndex++;
+  if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&$("#fieldnotes").getBoundingClientRect().top<innerHeight) updateCarousel();
+});
+
+/* ---------- 入场观察 ---------- */
+if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>{
+    es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  },{rootMargin:"0px 0px -12% 0px",threshold:.05});
+  $$(".rv").forEach((el,i)=>{ el.style.transitionDelay=Math.min(240,i*40)+"ms"; io.observe(el); });
+}else{ $$(".rv").forEach(el=>el.classList.add("in")); }
+
+/* ---------- 初始化 ---------- */
+function initMarquee(){
+  const items=["YOUZHOU QUEST","08 STOPS","1.3 KM","XILANKAPU 西兰卡普","MIAO EMBROIDERY 苗绣",
+    "BAISHOU DANCE 摆手舞","MASK OPERA 面具阳戏","TUJIA FOOD 土家味道"];
+  const line=items.map(t=>`<span>${t}</span>`).join("");
+  $("#marq").innerHTML=line+line;
+}
+renderRoutes(); renderMap(); renderCarousel(); renderExhibits(); updateProgress(); initMarquee(); drawWeave();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawPixelText); else drawPixelText();
+
+/* 印章：每 9 秒做一次 steps(18) 的像素翻牌（复刻站 logo 的节奏） */
+const sealEl=$(".seal");
+if(sealEl&&!reduceMotion){
+  setInterval(()=>{
+    sealEl.classList.add("flip");
+    setTimeout(()=>sealEl.classList.remove("flip"),1150);
+  },9000);
+}
+
+let rz=0;
+addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ renderMap(); drawWeave(); drawPixelText(); updateCarousel(); },220); });
+
+const qp=Number(new URLSearchParams(location.search).get("point"));
+if(points.some(p=>p.id===qp)) setTimeout(()=>openPoint(qp),420);
+
+/* ============================================================
+   云照片墙：手机号验证码登录 + 云端保存 + 所有人可见
+   ============================================================ */
+const PUBLIC_CONFIG={
+  endpoint:"https://youzhou-quest.app.workbuddy.host",
+  oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+  publishableKey:"wbpk_zIHYCBkVnSvIgEt2jphoUR_VFOW0a0a26Ix0jBZbfyVXk7jau0UIrdW"
+};
+let cloudClient=null, sessionData=null, pendingOtp=null, galPoint=null, galBusy=false, sendTimer=null;
+
+function cloudReady(){
+  if(cloudClient) return cloudClient;
+  const g=window.WorkBuddyCloud;
+  if(!g||typeof g.createWorkBuddyCloud!=="function") return null;
+  try{ cloudClient=g.createWorkBuddyCloud(PUBLIC_CONFIG); }catch(e){ return null; }
+  return cloudClient;
+}
+const fmtTime=t=>{
+  const d=new Date(t); if(isNaN(d)) return "";
+  const p=n=>String(n).padStart(2,"0");
+  return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+function updateLoginUI(){
+  const btn=$("#loginBtn"); if(!btn) return;
+  const who=sessionData&&sessionData.user?(sessionData.user.name||"寻遗人"):"";
+  btn.textContent=who||"登录";
+  btn.classList.toggle("on",!!who);
+  btn.title=who?"已登录，点击退出":"手机号登录";
+}
+async function refreshSession(){
+  const c=cloudReady();
+  if(!c){ sessionData=null; updateLoginUI(); return null; }
+  try{
+    const r=await c.auth.getSession();
+    const d=r&&r.data?r.data:null;
+    sessionData=d?(d.session||d.user?d:null):null;
+    if(sessionData&&!sessionData.user&&sessionData.session) sessionData=sessionData.session;
+  }catch(e){ sessionData=null; }
+  updateLoginUI();
+  return sessionData;
+}
+function openLogin(){
+  const d=$("#login"); if(!d) return;
+  $("#lgErr").textContent="";
+  if(!d.open){ d.showModal(); document.body.classList.add("lock"); }
+  setTimeout(()=>$("#lgPhone").focus(),80);
+}
+async function sendCode(){
+  const phone=($("#lgPhone").value||"").replace(/\s/g,"");
+  if(!/^1\d{10}$/.test(phone)){ $("#lgErr").textContent="请输入正确的 11 位手机号"; return; }
+  const c=cloudReady();
+  if(!c){ $("#lgErr").textContent="云服务没加载，检查网络后刷新"; return; }
+  const btn=$("#lgSend"); btn.disabled=true;
+  const sent=await c.auth.sendOtp({phone});
+  if(sent.error){ $("#lgErr").textContent=sent.error.message||"验证码发送失败"; btn.disabled=false; return; }
+  pendingOtp={phone,verificationId:sent.data.verificationId,isExistingUser:sent.data.isExistingUser};
+  $("#lgErr").textContent="验证码已发送";
+  let n=60; btn.textContent=`${n}s 后重发`;
+  clearInterval(sendTimer);
+  sendTimer=setInterval(()=>{
+    n--; btn.textContent=n>0?`${n}s 后重发`:"获取验证码";
+    if(n<=0){ clearInterval(sendTimer); btn.disabled=false; }
+  },1000);
+}
+async function submitLogin(e){
+  e.preventDefault();
+  const phone=($("#lgPhone").value||"").replace(/\s/g,"");
+  const code=($("#lgCode").value||"").replace(/\D/g,"");
+  if(!pendingOtp||pendingOtp.phone!==phone){ $("#lgErr").textContent="请先获取验证码"; return; }
+  if(!/^\d{4,6}$/.test(code)){ $("#lgErr").textContent="请输入收到的验证码"; return; }
+  const c=cloudReady(); if(!c) return;
+  const btn=$("#lgSubmit"); btn.disabled=true; btn.textContent="登录中…";
+  const r=await c.auth.verifyOtp({phone,verificationId:pendingOtp.verificationId,isExistingUser:pendingOtp.isExistingUser,token:code});
+  btn.disabled=false; btn.textContent="登录";
+  if(r.error){ $("#lgErr").textContent=r.error.message||"验证失败，重试一次"; return; }
+  pendingOtp=null;
+  await refreshSession();
+  $("#login").close(); document.body.classList.remove("lock");
+  toast("已登录");
+  if($("#gallery").open) renderGallery();
+  if(activePoint) renderPlayer();
+}
+async function pickPhoto(pointId){
+  if(!sessionData){ openLogin(); return; }
+  galPoint=pointId||null;
+  $("#galInput").click();
+}
+async function getUrl(c,path){
+  try{
+    const s=await c.storage.createSignedUrl(path,3600);
+    const u=s&&s.data&&(s.data.signedUrl||s.data.url||s.data.signed_url);
+    if(u) return u;
+  }catch(e){}
+  try{
+    const dl=await c.storage.download(path);
+    const b=dl&&(dl.data||dl);
+    if(b instanceof Blob) return URL.createObjectURL(b);
+  }catch(e){}
+  return "";
+}
+async function loadPhotos(pointId,opts){
+  const c=cloudReady(); if(!c) throw new Error("云服务没加载");
+  if(!sessionData){ const s=await refreshSession(); if(!s) throw new Error("需要登录"); }
+  let q=c.database.from("photos")
+    .select("id,owner_id,owner_name,point_id,storage_path,created_at")
+    .order("created_at",{ascending:false})
+    .limit((opts&&opts.limit)||80);
+  if(pointId) q=q.eq("point_id",pointId);
+  const res=await q;
+  if(res.error) throw res.error;
+  const rows=res.data||[];
+  const out=[];
+  for(let i=0;i<rows.length;i+=8){
+    const chunk=rows.slice(i,i+8);
+    const urls=await Promise.all(chunk.map(r=>getUrl(c,r.storage_path)));
+    chunk.forEach((r,k)=>{ if(urls[k]) out.push({...r,url:urls[k],who:r.owner_name||"寻遗人"}); });
+  }
+  return out;
+}
+function openGallery(pointId){
+  galPoint=pointId||null;
+  const p=galPoint?byId(galPoint):null;
+  $("#galTitle").textContent=p?`${pad(p.id)} ${p.title}`:"街巷照片";
+  const d=$("#gallery");
+  if(!d.open){ d.showModal(); document.body.classList.add("lock"); }
+  renderGallery();
+}
+async function renderGallery(){
+  const body=$("#galBody"), count=$("#galCount");
+  count.textContent="";
+  body.innerHTML=`<div class="gal-empty"><b>读取照片…</b><p>正在拉取所有人上传的照片。</p></div>`;
+  const c=cloudReady();
+  if(!c){
+    body.innerHTML=`<div class="gal-empty"><b>云服务没加载</b><p>检查网络后刷新页面。</p><button class="mini" id="galRetry">重试</button></div>`;
+    $("#galRetry").onclick=()=>renderGallery();
+    return;
+  }
+  if(!sessionData){
+    body.innerHTML=`<div class="gal-empty"><b>登录后看照片</b><p>手机号验证码登录一次，就能上传，也能左右滑动看所有人传的照片。</p><button class="mini" id="galLogin">手机号登录</button></div>`;
+    $("#galLogin").onclick=openLogin;
+    return;
+  }
+  try{
+    const list=await loadPhotos(galPoint,{limit:80});
+    count.textContent=`${list.length} 张`;
+    if(!list.length){
+      body.innerHTML=`<div class="gal-empty"><b>还没有照片</b><p>点下面「拍照 / 上传」，传第一张。</p></div>`;
+      return;
+    }
+    const me=sessionData.user&&sessionData.user.id;
+    body.innerHTML=list.map(r=>`
+      <figure class="gcard" data-id="${r.id}">
+        <div class="im"><img src="${r.url}" alt="${r.who} 上传的照片" loading="lazy"></div>
+        <figcaption><b>${r.who}</b><span>${fmtTime(r.created_at)}</span></figcaption>
+        ${me&&r.owner_id===me?`<button class="del" data-del="${r.id}" data-path="${r.storage_path}">删除</button>`:""}
+      </figure>`).join("");
+  }catch(err){
+    const msg=String(err&&err.message||"");
+    if(msg.indexOf("需要登录")>=0){
+      body.innerHTML=`<div class="gal-empty"><b>登录后看照片</b><p>手机号验证码登录一次即可。</p><button class="mini" id="galLogin">手机号登录</button></div>`;
+      $("#galLogin").onclick=openLogin;
+    }else{
+      body.innerHTML=`<div class="gal-empty"><b>读取失败</b><p>${msg||"网络问题，稍后重试"}</p><button class="mini" id="galRetry">重试</button></div>`;
+      $("#galRetry").onclick=()=>renderGallery();
+    }
+  }
+}
+function compressImg(file,max,quality){
+  return new Promise((res,rej)=>{
+    const img=new Image(); const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const s=Math.min(1,max/Math.max(img.width,img.height));
+      const cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*s));
+      cv.height=Math.max(1,Math.round(img.height*s));
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b=>b?res(b):rej(new Error("压缩失败")),"image/jpeg",quality);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error("图片读取失败")); };
+    img.src=url;
+  });
+}
+async function uploadPhoto(file,pointId){
+  const c=cloudReady();
+  if(!c){ toast("云服务没加载，检查网络"); return; }
+  if(!sessionData){ openLogin(); return; }
+  if(galBusy) return;
+  galBusy=true;
+  toast("正在上传…");
+  try{
+    const blob=await compressImg(file,1600,0.82);
+    const uid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now());
+    const path=c.storage.sharedPath(sessionData.user.id,`photos/${pointId?pad(pointId):"street"}/${uid}.jpg`);
+    const up=await c.storage.upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600"});
+    if(up.error) throw new Error(up.error.message||"上传失败");
+    const ins=await c.database.from("photos").insert([{point_id:pointId||null,owner_name:sessionData.user.name||null,storage_path:path}]);
+    if(ins.error) throw new Error(ins.error.message||"记录失败");
+    toast("已上传，所有人可见");
+    if($("#gallery").open) renderGallery();
+    if(activePoint) renderPlayer();
+  }catch(err){
+    toast("上传失败："+(err&&err.message||"重试一次"));
+  }finally{ galBusy=false; }
+}
+async function deletePhoto(id,path){
+  const c=cloudReady(); if(!c) return;
+  if(!confirm("删掉这张照片？删除后别人也看不到了。")) return;
+  const del=await c.database.from("photos").delete().eq("id",id);
+  if(del.error){ toast("删除失败："+del.error.message); return; }
+  try{ await c.storage.remove([path]); }catch(e){}
+  toast("已删除");
+  renderGallery();
+  if(activePoint) renderPlayer();
+}
+
+/* 绑定 */
+$("#loginBtn").addEventListener("click",async()=>{
+  if(!sessionData){ openLogin(); return; }
+  if(!confirm("退出登录？")) return;
+  const c=cloudReady();
+  try{ if(c&&c.auth.signOut) await c.auth.signOut(); }catch(e){}
+  sessionData=null; updateLoginUI(); toast("已退出");
+});
+$("#galClose").addEventListener("click",()=>{ $("#gallery").close(); });
+$("#gallery").addEventListener("click",e=>{ if(e.target===$("#gallery")) $("#gallery").close(); });
+$("#gallery").addEventListener("close",()=>{ if(!$("#pointDialog").open&&!$("#login").open) document.body.classList.remove("lock"); });
+$("#galAdd").addEventListener("click",()=>pickPhoto(galPoint));
+$("#galReload").addEventListener("click",()=>renderGallery());
+$("#galInput").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value="";
+  if(f) await uploadPhoto(f,galPoint);
+});
+document.addEventListener("click",e=>{
+  const del=e.target.closest("[data-del]");
+  if(del){ deletePhoto(del.dataset.del,del.dataset.path); return; }
+  if(e.target.closest(".hv-photo img")){ openGallery(null); return; }
+});
+$("#lgSend").addEventListener("click",sendCode);
+$("#lgForm").addEventListener("submit",submitLogin);
+$("#lgClose").addEventListener("click",()=>{ $("#login").close(); document.body.classList.remove("lock"); });
+$("#login").addEventListener("close",()=>{ if(!$("#pointDialog").open&&!$("#gallery").open) document.body.classList.remove("lock"); });
+$("#lgPhone").addEventListener("input",()=>{ $("#lgErr").textContent=""; });
+
+refreshSession();
+})();
+</script>
+</body>
+</html>
