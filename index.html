@@ -510,21 +510,21 @@ const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
 const IMGW = 660, IMGH = 1378;
 
 const SPOTS = [
-  {id:1,face:"04",x:18.2,y:76.0,name:"西兰卡普展销馆",short:"展销馆",kind:"need",cat:"密码点位 · 第 1 关",dist:"起点",
+  {id:4,no:1,face:"12",x:45.0,y:54.5,name:"酉州书院",short:"书院",kind:"need",cat:"密码点位 · 第 1 关",dist:"起点",go:"去第 1 关 →",
+   desc:"酉州地处渝东南武陵山区，土家族先民多次迁徙在此定居，与苗、汉杂居。书院门口可见《酉州府志》黄底蓝字木牌，翻开府志读一读古城建制沿革、民俗变迁与族群脉络。",lat:28.863750,lng:108.763650},
+  {id:1,no:2,face:"31",x:18.2,y:76.0,name:"西兰卡普展销馆",short:"展销馆",kind:"need",cat:"密码点位 · 第 2 关",dist:"0.3 km",go:"去第 2 关 →",
    desc:"土家织锦「花铺盖」，2006 年列入首批国家级非遗。被面、服饰、包袋、挂画都在这里，第一道密题也从这里开始。",lat:28.866250,lng:108.763480},
-  {id:2,face:"05",x:27.5,y:69.5,name:"西兰卡普手工工作坊",short:"工作坊",kind:"check",cat:"可选打卡",dist:"0.2 km",
-   desc:"大型织机与传统老织机并排。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭心里的纹样一排排织出来。",lat:28.865750,lng:108.763520},
-  {id:3,face:"12",x:36.0,y:61.8,name:"酉州非遗馆",short:"非遗馆",kind:"need",cat:"密码点位 · 第 2 关",dist:"0.4 km",
-   desc:"馆藏明清至民国的西兰卡普与苗绣老绣片。凤凰纹上的数字是道具卡 b，第 8 道工序「捡花」在工序图上。",lat:28.865150,lng:108.763540},
-  {id:4,face:"28",x:45.0,y:54.5,name:"酉州文学馆",short:"文学馆",kind:"need",cat:"密码点位 · 第 3 关",dist:"0.6 km",
-   desc:"《酉州志》记着古城建制沿革与族群脉络。藏头三字连起来，就是查书的方法；土家英雄的名字在志书里。",lat:28.863750,lng:108.763650},
-  {id:5,face:"26",x:54.0,y:48.0,name:"苗绣工作坊",short:"苗绣坊",kind:"need",cat:"密码点位 · 第 4 关",dist:"0.8 km",
+  {id:2,no:3,face:"05",x:27.5,y:69.5,name:"西兰卡普手工工作坊",short:"工作坊",kind:"check",cat:"可选打卡",dist:"0.4 km",go:"去打卡 →",
+   desc:"大型织机与传统老织机并排。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭心里的纹样一排排织出来。在这里可以对照织机认识「老虎台花纹」等传统纹样。",lat:28.865750,lng:108.763520},
+  {id:3,no:4,face:"04",x:36.0,y:61.8,name:"酉阳非遗馆",short:"非遗馆",kind:"need",cat:"密码点位 · 第 3 关",dist:"0.5 km",go:"去第 3 关 →",
+   desc:"馆藏明清至民国的西兰卡普与苗绣老绣片。馆里还有「城市打卡 免费盖章」活动，可以边看展边盖章留念。",lat:28.865150,lng:108.763540},
+  {id:5,no:5,face:"26",x:54.0,y:48.0,name:"苗绣工作坊",short:"苗绣坊",kind:"need",cat:"密码点位 · 第 4 关",dist:"0.8 km",go:"去第 4 关 →",
    desc:"苗绣 2006 年列入首批国家级非遗。新图与旧图各有一处不同，先比轮廓，再比针脚走向与配色。",lat:28.861686,lng:108.763030},
-  {id:6,face:"20",x:63.5,y:42.5,name:"摆手堂",short:"摆手堂",kind:"need",cat:"密码点位 · 第 5 关",dist:"1.0 km",
+  {id:6,no:6,face:"20",x:63.5,y:42.5,name:"摆手堂",short:"摆手堂",kind:"need",cat:"密码点位 · 第 5 关",dist:"1.0 km",go:"去第 5 关 →",
    desc:"摆手舞模仿播种、插秧、收割、狩猎。四个动作排好序，右手指向的相交点就是最后一位密码。",lat:28.860350,lng:108.764500},
-  {id:7,face:"16",x:73.5,y:36.5,name:"民族融合壁画区",short:"壁画区",kind:"check",cat:"可选打卡",dist:"1.1 km",
+  {id:7,no:7,face:"33",x:73.5,y:36.5,name:"民族融合壁画区",short:"壁画区",kind:"need",cat:"密码点位 · 第 6 关",dist:"1.1 km",go:"去第 6 关 →",
    desc:"酉州自古为苗、土家、汉三族杂居之地。壁画以时间为轴，从先民迁徙入酉一直画到当代非遗保护。",lat:28.858750,lng:108.765120},
-  {id:8,face:"09",x:83.5,y:30.5,name:"土家美食打卡区",short:"美食区",kind:"check",cat:"可选打卡 · 终点",dist:"1.2 km",
+  {id:8,no:8,face:"09",x:83.5,y:30.5,name:"土家美食打卡区",short:"美食区",kind:"check",cat:"可选打卡 · 终点",dist:"1.2 km",go:"去打卡 →",
    desc:"油茶汤驱寒饱腹，八大碗承载节庆待客，苕粉、烧饼跟着日常劳作走。桃源广场就在这条街的尽头。",lat:28.858050,lng:108.765330}
 ];
 
@@ -604,8 +604,8 @@ function buildMarkers(pts) {
     if (i % 2 === 0) mk.classList.add("down");
     if (p.x < 110) mk.classList.add("edge-l");
     if (p.x > 890) mk.classList.add("edge-r");
-    mk.innerHTML = '<span class="num">' + String(s.id).padStart(2, "0") + '</span>' +
-      '<em class="mlab"><i>0' + s.id + '</i>' + s.short + '</em>';
+    mk.innerHTML = '<span class="num">' + String(s.no).padStart(2, "0") + '</span>' +
+      '<em class="mlab"><i>' + String(s.no).padStart(2, "0") + '</i>' + s.short + '</em>';
     box.appendChild(mk);
   });
 
@@ -614,12 +614,12 @@ function buildMarkers(pts) {
   function show(mk, s) {
     clearTimeout(timer);
     cur = mk; mk.classList.add("on");
-    document.getElementById("tipNo").textContent = "0" + s.id + " / 08";
+    document.getElementById("tipNo").textContent = String(s.no).padStart(2, "0") + " / 08";
     document.getElementById("tipTitle").textContent = s.name;
     document.getElementById("tipMeta").textContent = s.cat + " · 距起点 " + s.dist;
     document.getElementById("tipBody").textContent = s.desc;
     const go = document.getElementById("tipGo");
-    go.textContent = s.id <= 5 ? "去第 " + s.id + " 关 →" : "去打卡 →";
+    go.textContent = s.go;
     const r = mk.getBoundingClientRect();
     const tw = window.innerWidth < 520 ? 236 : 258, th = 150;
     let left = r.left + r.width / 2 - tw / 2;
@@ -673,7 +673,7 @@ const TASKS = {
   1:"向店员问一句：传统被面和现在的文创，纹样是怎么变的？",
   2:"看织机，数一数经线分成几组，记下挑花的走向。",
   3:"找到「凤凰」纹样布料，记下上面的数字。",
-  4:"翻《酉州志》，找到土家英雄的名字。",
+  4:"翻《酉州府志》，找到土家英雄的名字。",
   5:"新图与旧图逐处对照，找出那一处不同。",
   6:"看动作分解图，把四个动作排好序。",
   7:"在壁画时间轴上，找出最早的那个事件。",
@@ -687,14 +687,14 @@ function openSheet(s){
   if (window.autoEnter) clearTimeout(window.autoEnter);
   const sheet = document.getElementById("sheet");
   document.getElementById("shImg").src = PHOTO_BASE + s.face + ".webp";
-  document.getElementById("shTag").textContent = "展陈位 " + String(s.id).padStart(2, "0");
-  document.getElementById("shPn").textContent = "POINT " + String(s.id).padStart(2, "0") + " / 08";
+  document.getElementById("shTag").textContent = "展陈位 " + String(s.no).padStart(2, "0");
+  document.getElementById("shPn").textContent = "POINT " + String(s.no).padStart(2, "0") + " / 08";
   document.getElementById("shName").textContent = s.name;
   document.getElementById("shSub").textContent = s.cat + " · 距起点 " + s.dist;
   document.getElementById("shDesc").textContent = s.desc;
   document.getElementById("shTask").textContent = TASKS[s.id] || "";
   document.getElementById("shGo").href = "https://lghtdaily-cloud.github.io/kuaiqiao-youzhou/";
-  document.getElementById("shGo").textContent = s.id <= 5 ? "去第 " + s.id + " 关 →" : "去打卡页 →";
+  document.getElementById("shGo").textContent = s.go;
   document.getElementById("shNav").href = "https://uri.amap.com/marker?position=" + s.lng + "," + s.lat +
     "&name=" + encodeURIComponent(s.name) + "&src=youzhou&coordinate=gaode&callnative=1";
   sheet.classList.add("on");
