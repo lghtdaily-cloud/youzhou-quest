@@ -372,7 +372,7 @@ body{
     <div class="th-k">YOUZHOU QUEST 2.0 · 西兰卡普专题</div>
     <h1 class="th-t1">酉州寻遗</h1>
     <div class="th-t2">西兰卡普专题</div>
-    <p class="th-sub">收集 8 站纹样碎片 · 解开织锦与摆手舞的秘密</p>
+    <p class="th-sub">收集 11 站纹样碎片 · 解开织锦与摆手舞的秘密</p>
 
     <div class="th-reward" aria-label="完成全部任务大概率中奖的奖励预告">
       <div class="tr-head"><span class="tr-tag">寻宝奖励</span><span class="tr-badge">完成全部任务 · 大概率中奖</span></div>
@@ -480,7 +480,7 @@ body{
     <span class="x" id="shClose">✕</span>
   </div>
   <div class="sb">
-    <div class="pn" id="shPn">POINT 01 / 08</div>
+    <div class="pn" id="shPn">POINT 01 / 11</div>
     <h3 id="shName">点位</h3>
     <div class="sub" id="shSub"></div>
     <div class="desc" id="shDesc"></div>
@@ -510,23 +510,29 @@ const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
 const IMGW = 660, IMGH = 1378;
 
 const SPOTS = [
-  {id:4,no:1,face:"12",x:45.0,y:54.5,name:"酉州书院",short:"书院",kind:"need",cat:"密码点位 · 第 1 关",dist:"起点",go:"去第 1 关 →",
-   desc:"酉州地处渝东南武陵山区，土家族先民多次迁徙在此定居，与苗、汉杂居。书院门口可见《酉州府志》黄底蓝字木牌，翻开府志读一读古城建制沿革、民俗变迁与族群脉络。",lat:28.863750,lng:108.763650},
-  {id:1,no:2,face:"31",x:18.2,y:76.0,name:"西兰卡普展销馆",short:"展销馆",kind:"need",cat:"密码点位 · 第 2 关",dist:"0.3 km",go:"去第 2 关 →",
-   desc:"土家织锦「花铺盖」，2006 年列入首批国家级非遗。被面、服饰、包袋、挂画都在这里，第一道密题也从这里开始。",lat:28.866250,lng:108.763480},
-  {id:2,no:3,face:"05",x:27.5,y:69.5,name:"西兰卡普手工工作坊",short:"工作坊",kind:"check",cat:"可选打卡",dist:"0.4 km",go:"去打卡 →",
-   desc:"大型织机与传统老织机并排。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭心里的纹样一排排织出来。在这里可以对照织机认识「老虎台花纹」等传统纹样。",lat:28.865750,lng:108.763520},
-  {id:3,no:4,face:"04",x:36.0,y:61.8,name:"酉阳非遗馆",short:"非遗馆",kind:"need",cat:"密码点位 · 第 3 关",dist:"0.5 km",go:"去第 3 关 →",
-   desc:"馆藏明清至民国的西兰卡普与苗绣老绣片。馆里还有「城市打卡 免费盖章」活动，可以边看展边盖章留念。",lat:28.865150,lng:108.763540},
-  {id:5,no:5,face:"26",x:54.0,y:48.0,name:"苗绣工作坊",short:"苗绣坊",kind:"need",cat:"密码点位 · 第 4 关",dist:"0.8 km",go:"去第 4 关 →",
-   desc:"苗绣 2006 年列入首批国家级非遗。新图与旧图各有一处不同，先比轮廓，再比针脚走向与配色。",lat:28.861686,lng:108.763030},
-  {id:6,no:6,face:"20",x:63.5,y:42.5,name:"摆手堂",short:"摆手堂",kind:"need",cat:"密码点位 · 第 5 关",dist:"1.0 km",go:"去第 5 关 →",
-   desc:"摆手舞模仿播种、插秧、收割、狩猎。四个动作排好序，右手指向的相交点就是最后一位密码。",lat:28.860350,lng:108.764500},
-  {id:7,no:7,face:"33",x:73.5,y:36.5,name:"民族融合壁画区",short:"壁画区",kind:"need",cat:"密码点位 · 第 6 关",dist:"1.1 km",go:"去第 6 关 →",
-   desc:"酉州自古为苗、土家、汉三族杂居之地。壁画以时间为轴，从先民迁徙入酉一直画到当代非遗保护。",lat:28.858750,lng:108.765120},
-  {id:8,no:8,face:"09",x:83.5,y:30.5,name:"土家美食打卡区",short:"美食区",kind:"check",cat:"可选打卡 · 终点",dist:"1.2 km",go:"去打卡 →",
-   desc:"油茶汤驱寒饱腹，八大碗承载节庆待客，苕粉、烧饼跟着日常劳作走。桃源广场就在这条街的尽头。",lat:28.858050,lng:108.765330}
-];
+  {id:12,no:1,face:"01",name:"酉州古城南大门",short:"南大门",kind:"need",cat:"主线点位 · 第 1 站",dist:"0.0 km",go:"去第 1 站 →",
+   desc:"酉州古城南大门始建于明洪武年间，是酉阳第 12 代土司冉兴邦修建的土司衙门的一部分；城楼与三尊土家族铜像（一名带甲将领、两名士兵）呈现土司军事防御与古城建制，是本次南→北寻遗路线的起点。",lat:28.8584,lng:108.7651},
+  {id:10,no:2,face:"35",name:"巴清铜像打卡点",short:"巴清像",kind:"need",cat:"主线点位 · 第 2 站",dist:"0.1 km",go:"去第 2 站 →",
+   desc:"位于古城南大门入口内侧、南大门雕像后侧。现场有巴清（民间称「八青」）铜像与人物介绍牌：酉阳山体富含丹砂（朱砂），秦代巴寡妇清家族在此经营丹砂贸易、富甲一方，是中国早期女性工商业者的代表；与终点酉州书院的白在乡人物形成古今酉阳人物脉络的首尾呼应。",lat:28.8589,lng:108.76495},
+  {id:11,no:3,face:"36",name:"土家非遗文化走廊",short:"非遗走廊",kind:"need",cat:"主线点位 · 第 3 站",dist:"0.2 km",go:"去第 3 站 →",
+   desc:"位于南大门以北、美食走廊以南。图文展陈串联土家族傩戏、摆手舞、西兰卡普织锦三大核心非遗，既有傩面具实物，也有摆手舞动作与织锦纹样图解，为后续点位做知识铺垫。",lat:28.85955,lng:108.76475},
+  {id:8,no:4,face:"09",name:"土家美食打卡点",short:"美食区",kind:"need",cat:"主线点位 · 第 4 站",dist:"0.3 km",go:"去第 4 站 →",
+   desc:"位于土家美食走廊和土家八大碗一带：油茶汤制作工艺标牌、后溪霉豆腐工艺模型（石磨、竹篮接豆腐水、帆布热豆腐渣）与土家八大碗宴请规制介绍，讲的是土家族顺应山地的饮食文化。",lat:28.8603,lng:108.7644},
+  {id:6,no:5,face:"20",name:"摆手堂",short:"摆手堂",kind:"need",cat:"主线点位 · 第 5 站",dist:"0.5 km",go:"去第 5 站 →",
+   desc:"摆手堂广场是土家族举行摆手舞的场所。摆手舞 2006 年列入首批国家级非遗，动作多模仿播种、插秧、收割、狩猎；舞步的「勾手翘脚」与西兰卡普基础纹样「单八勾」相通，一勾为一「巴沟」。",lat:28.86105,lng:108.7642},
+  {id:7,no:6,face:"33",name:"民族融合壁画区",short:"壁画区",kind:"need",cat:"主线点位 · 第 6 站",dist:"0.6 km",go:"去第 6 站 →",
+   desc:"古城壁画长廊以民族迁徙与融合为主题，配十二生肖浮雕。壁画以时间为轴，从先民迁徙入酉、三族杂居，到改土归流与当代非遗保护；沿小溪可找到未羊（小羊）雕像旁的对应壁画。",lat:28.862,lng:108.764},
+  {id:3,no:7,face:"04",name:"酉阳非遗馆",short:"非遗馆",kind:"need",cat:"主线点位 · 第 7 站",dist:"0.7 km",go:"去第 7 站 →",
+   desc:"馆藏明清至民国时期的西兰卡普与苗绣老绣片，以图解与影像呈现织造工序，可对比土家织锦与苗绣在纹样、配色和针法上的差别；馆内还有「城市打卡 免费盖章」活动。",lat:28.8632,lng:108.7637},
+  {id:5,no:8,face:"26",name:"苗绣文创专卖店",short:"苗绣坊",kind:"need",cat:"主线点位 · 第 8 站",dist:"0.8 km",go:"去第 8 站 →",
+   desc:"苗绣手工文创店以蓝金主题苗绣制品为主，融合西兰卡普勾纹、蝴蝶妈妈纹与牡丹纹。苗绣、土家织锦与汉地纹样在这里交流互鉴，蝴蝶妈妈与西兰卡普蝴蝶纹也有共通的母题。",lat:28.8641,lng:108.76355},
+  {id:9,no:9,face:"37",name:"西兰卡普手工工坊",short:"手工工坊",kind:"need",cat:"主线点位 · 第 9 站",dist:"0.9 km",go:"去第 9 站 →",
+   desc:"位于西兰卡普展销馆旁，坊内有三台传统西兰卡普腰式斜织机，可直观看到经纱、纬纱排布与挑花织造过程。西兰卡普以「通经断纬、反面挑花」为核心，织工在织物反面凭手感挑织出正面纹样。",lat:28.8649,lng:108.76345},
+  {id:1,no:10,face:"31",name:"西兰卡普展销馆",short:"展销馆",kind:"need",cat:"主线点位 · 第 10 站",dist:"1.0 km",go:"去第 10 站 →",
+   desc:"西兰卡普是土家族传统织锦，土家语意为「花铺盖」，2006 年列入首批国家级非遗。展销馆里既有被面、服饰等传统用品，也有包袋、挂画、首饰等当代文创，是本次寻遗的最终结算点与藏宝箱开启处。",lat:28.8656,lng:108.76335},
+  {id:4,no:11,face:"12",name:"酉州书院",short:"书院",kind:"need",cat:"主线点位 · 第 11 站",dist:"1.1 km",go:"去第 11 站 →",
+   desc:"位于古城北门附近，是本次南→北动线的终点。书院立有酉州府治历史记载与土家族将领白在乡人物介绍，与南大门内侧的巴清铜像一古一今、首尾呼应；院门旁可见《酉州府志》黄底蓝字木牌。",lat:28.86625,lng:108.7632}
+]
 
 /* ---------- 卫星底图：旋转成斜向街区，白纸留边 ---------- */
 const FIT = { ang: -90 * Math.PI / 180, scale: 1.02, cx: 500, cy: 331, ix: 318, iy: 692 };
@@ -614,7 +620,7 @@ function buildMarkers(pts) {
   function show(mk, s) {
     clearTimeout(timer);
     cur = mk; mk.classList.add("on");
-    document.getElementById("tipNo").textContent = String(s.no).padStart(2, "0") + " / 08";
+    document.getElementById("tipNo").textContent = String(s.no).padStart(2, "0") + " / 11";
     document.getElementById("tipTitle").textContent = s.name;
     document.getElementById("tipMeta").textContent = s.cat + " · 距起点 " + s.dist;
     document.getElementById("tipBody").textContent = s.desc;
@@ -670,14 +676,17 @@ function buildMarkers(pts) {
 }
 
 const TASKS = {
-  1:"向店员问一句：传统被面和现在的文创，纹样是怎么变的？",
-  2:"看织机，数一数经线分成几组，记下挑花的走向。",
-  3:"找到「凤凰」纹样布料，记下上面的数字。",
-  4:"翻《酉州府志》，找到土家英雄的名字。",
-  5:"新图与旧图逐处对照，找出那一处不同。",
-  6:"看动作分解图，把四个动作排好序。",
-  7:"在壁画时间轴上，找出最早的那个事件。",
-  8:"拍一张招牌或灶台，记下食物的名字。"
+  12:"观察城门与三尊铜像，算一算「一队一将两兵」最少守御单元的总人数。",
+  10:"与巴清铜像合影，读人物介绍牌：找一找丹砂（朱砂）与巴清的故事。",
+  11:"走一遍图文展廊，认识傩戏、摆手舞、西兰卡普三大非遗。",
+  8:"数一数油茶汤核心熬制工序共几步，再看霉豆腐模型哪一步是自然发酵。",
+  6:"看摆手舞动作分解，数一数标准「单八勾」一共有多少个完整勾纹。",
+  7:"沿时间轴排好四件事，找到小羊浮雕对应的壁画数一数人数。",
+  3:"找馆里绣着「百鸟之王」的织锦，完成工序末字与文字连线题。",
+  5:"对照苗绣新图与旧图找不同，数一数蝴蝶与勾纹的重复规律。",
+  9:"看三台腰式斜织机，理解「通经断纬、反面挑花」的织造过程。",
+  1:"在展销馆看传统被面与文创，完成「四十八勾纹」题并开启终点藏宝箱。",
+  4:"读《酉州府志》黄底蓝字木牌与白在乡介绍，完成书院收尾题。"
 };
 const PHOTO_BASE = "https://lghtdaily-cloud.github.io/kuaiqiao-youzhou/assets/photos/";
 
@@ -688,7 +697,7 @@ function openSheet(s){
   const sheet = document.getElementById("sheet");
   document.getElementById("shImg").src = PHOTO_BASE + s.face + ".webp";
   document.getElementById("shTag").textContent = "展陈位 " + String(s.no).padStart(2, "0");
-  document.getElementById("shPn").textContent = "POINT " + String(s.no).padStart(2, "0") + " / 08";
+  document.getElementById("shPn").textContent = "POINT " + String(s.no).padStart(2, "0") + " / 11";
   document.getElementById("shName").textContent = s.name;
   document.getElementById("shSub").textContent = s.cat + " · 距起点 " + s.dist;
   document.getElementById("shDesc").textContent = s.desc;
